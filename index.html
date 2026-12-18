@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111827" />
+  <title>영양기록 v0.1</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 120px;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-unrecorded { background: #e5e7eb; color: #374151; }
+    .badge-recorded { background: #d1fae5; color: #065f46; }
+    .badge-empty { background: #fef3c7; color: #92400e; }
+    .badge-error { background: #fee2e2; color: #991b1b; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; width: 100%; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger-sm { background: #fee2e2; color: var(--danger); padding: 6px 10px; font-size: 12px; }
+
+    .stat-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 4px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-name { font-size: 14px; font-weight: 600; }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    details summary {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      list-style: none;
+    }
+    .status-log {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 10px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      backdrop-filter: blur(6px);
+    }
+    .bottom-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+    .sheet-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>영양기록 <span style="font-size:12px;color:#6b7280;font-weight:500;">v0.1</span></h1>
+      <span id="sheetBadge" class="badge badge-unrecorded">연결 대기</span>
+    </header>
+
+    <!-- 1. GAS 연동 설정 (최초 1회 입력, 로컬 저장) -->
+    <div class="card">
+      <details id="apiSettingsDetails">
+        <summary>⚙️ 구글 시트 연동 설정 (GAS URL / 토큰)</summary>
+        <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <div>
+            <label for="gasUrl">GAS 웹앱 URL (/exec)</label>
+            <input id="gasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div>
+            <label for="apiToken">개인 API 토큰</label>
+            <input id="apiToken" type="password" placeholder="스크립트 속성의 API_TOKEN 입력" />
+          </div>
+          <button id="btnSaveApi" class="btn-outline" type="button">설정 저장 및 연결 테스트</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- 2. 날짜 선택 및 시트 상태 조회 -->
+    <div class="card">
+      <div class="row">
+        <button id="btnPrevDay" class="btn-outline" type="button" style="width:44px;">◀</button>
+        <input id="dateInput" type="date" style="flex:1;" />
+        <button id="btnNextDay" class="btn-outline" type="button" style="width:44px;">▶</button>
+        <button id="btnRefreshSheet" class="btn-outline" type="button" title="시트 상태 조회">↻</button>
+      </div>
+      <div id="sheetInfoText" class="sheet-note">시트 상태: 아직 조회하지 않았습니다.</div>
+    </div>
+
+    <!-- 3. 당일 합계 요약 -->
+    <div class="card">
+      <h2>선택 날짜 로컬 합계</h2>
+      <div class="grid-4">
+        <div class="stat-box">
+          <div class="stat-label">칼로리</div>
+          <div id="sumKcal" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">탄수(g)</div>
+          <div id="sumCarbs" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">단백(g)</div>
+          <div id="sumProtein" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">지방(g)</div>
+          <div id="sumFat" class="stat-val">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 수동 입력 (v0.1 최소 핵심 경로) -->
+    <div class="card">
+      <h2>음식 수동 입력 (v0.1 테스트)</h2>
+      <form id="foodForm" style="display:flex; flex-direction:column; gap:8px;">
+        <div>
+          <label for="foodName">음식명</label>
+          <input id="foodName" type="text" placeholder="예: 바나나 1개" required />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="foodKcal">칼로리 (kcal)</label>
+            <input id="foodKcal" type="number" step="1" min="0" placeholder="0" required />
+          </div>
+          <div>
+            <label for="foodCarbs">탄수화물 (g)</label>
+            <input id="foodCarbs" type="number" step="0.1" min="0" placeholder="0" required />
+          </div>
+          <div>
+            <label for="foodProtein">단백질 (g)</label>
+            <input id="foodProtein" type="number" step="0.1" min="0" placeholder="0" required />
+          </div>
+          <div>
+            <label for="foodFat">지방 (g)</label>
+            <input id="foodFat" type="number" step="0.1" min="0" placeholder="0" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">+ 항목 추가</button>
+      </form>
+    </div>
+
+    <!-- 5. 기록된 항목 리스트 -->
+    <div class="card">
+      <h2>오늘 기록 항목 (<span id="itemCount">0</span>건)</h2>
+      <div id="itemList"></div>
+    </div>
+
+    <!-- 6. v0.1 동작 로그 -->
+    <div class="card">
+      <h2>통신 로그</h2>
+      <div id="logBox" class="status-log">준비 완료. 먼저 상단 [구글 시트 연동 설정]을 저장해 주세요.</div>
+    </div>
+  </div>
+
+  <!-- 하단 고정 마감 액션 바 -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button id="btnCompleteDay" class="btn-success" type="button">영양 섭취 완료 (시트 업로드)</button>
+      <button id="btnNoRecord" class="btn-outline" type="button">기록 없음</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      API: 'nutri_api_v1',
+      LOGS: 'nutri_logs_v1'
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    let state = {
+      date: getTodayStr(),
+      api: loadJson(STORAGE_KEYS.API, { gasUrl: '', apiToken: '' }),
+      logs: loadJson(STORAGE_KEYS.LOGS, {})
+    };
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftDate(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      const nd = String(dt.getDate()).padStart(2, '0');
+      return `${ny}-${nm}-${nd}`;
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function round1(n) {
+      return Math.round(n * 10) / 10;
+    }
+
+    function getDayItems(dateStr) {
+      return (state.logs[dateStr] && Array.isArray(state.logs[dateStr].items))
+        ? state.logs[dateStr].items
+        : [];
+    }
+
+    function calcTotals(items) {
+      return items.reduce((acc, item) => {
+        acc.kcal += Number(item.kcal) || 0;
+        acc.carbs += Number(item.carbs) || 0;
+        acc.protein += Number(item.protein) || 0;
+        acc.fat += Number(item.fat) || 0;
+        return acc;
+      }, { kcal: 0, carbs: 0, protein: 0, fat: 0 });
+    }
+
+    function setLog(message) {
+      const ts = new Date().toLocaleTimeString('ko-KR', { hour12: false });
+      $('logBox').textContent = `[${ts}] ${message}`;
+    }
+
+    function setSheetBadge(status, detailText) {
+      const el = $('sheetBadge');
+      el.className = 'badge';
+      if (status === 'recorded') {
+        el.classList.add('badge-recorded');
+        el.textContent = '시트 업로드 완료';
+      } else if (status === 'no_record') {
+        el.classList.add('badge-empty');
+        el.textContent = '기록 없음 (공란)';
+      } else if (status === 'error') {
+        el.classList.add('badge-error');
+        el.textContent = '연결 오류';
+      } else {
+        el.classList.add('badge-unrecorded');
+        el.textContent = '시트 미등록';
+      }
+      if (detailText) {
+        $('sheetInfoText').textContent = detailText;
+      }
+    }
+
+    function render() {
+      $('dateInput').value = state.date;
+      const items = getDayItems(state.date);
+      const totals = calcTotals(items);
+
+      $('sumKcal').textContent = Math.round(totals.kcal).toLocaleString();
+      $('sumCarbs').textContent = round1(totals.carbs);
+      $('sumProtein').textContent = round1(totals.protein);
+      $('sumFat').textContent = round1(totals.fat);
+      $('itemCount').textContent = items.length;
+
+      const listEl = $('itemList');
+      if (items.length === 0) {
+        listEl.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:8px 0;">등록된 음식이 없습니다.</div>';
+      } else {
+        listEl.innerHTML = items.map((item) => `
+          <div class="item-row">
+            <div>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              <div class="item-meta">${Math.round(item.kcal)} kcal · 탄 ${round1(item.carbs)}g · 단 ${round1(item.protein)}g · 지 ${round1(item.fat)}g</div>
+            </div>
+            <button type="button" class="btn-danger-sm" data-del-id="${item.id}">삭제</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function callGas(action, payload = {}) {
+      const { gasUrl, apiToken } = state.api;
+      if (!gasUrl || !apiToken) {
+        $('apiSettingsDetails').open = true;
+        throw new Error('먼저 상단 [구글 시트 연동 설정]에서 GAS URL과 API 토큰을 저장해 주세요.');
+      }
+
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token: apiToken, action, payload })
+      });
+
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error('GAS 응답이 JSON이 아닙니다. 배포 권한(모든 사용자)과 /exec URL을 확인해 주세요.');
+      }
+
+      if (!json.ok) {
+        throw new Error(json.error || '알 수 없는 서버 오류');
+      }
+      return json.data;
+    }
+
+    function setActionLoading(loading) {
+      $('btnCompleteDay').disabled = loading;
+      $('btnNoRecord').disabled = loading;
+      $('btnRefreshSheet').disabled = loading;
+    }
+
+    async function fetchSheetStatus() {
+      if (!state.api.gasUrl || !state.api.apiToken) {
+        setSheetBadge('unrecorded', '시트 상태: 연동 설정이 필요합니다.');
+        return;
+      }
+
+      setActionLoading(true);
+      try {
+        const data = await callGas('get_day_status', { date: state.date });
+        if (data.status === 'recorded' && data.values) {
+          const v = data.values;
+          setSheetBadge('recorded', `시트(${data.row}행): ${Math.round(v.kcal)} kcal · 탄 ${v.carbs}g · 단 ${v.protein}g · 지 ${v.fat}g`);
+        } else if (data.status === 'no_record') {
+          setSheetBadge('no_record', `시트(${data.row}행): 날짜 등록됨 / J~M열 공란(평균 제외)`);
+        } else {
+          setSheetBadge('unrecorded', '시트 상태: 해당 날짜 행이 아직 없습니다.');
+        }
+        setLog(`${state.date} 시트 상태 조회 완료 (${data.status})`);
+      } catch (err) {
+        setSheetBadge('error', `시트 조회 실패: ${err.message}`);
+        setLog(`오류: ${err.message}`);
+      } finally {
+        setActionLoading(false);
+      }
+    }
+
+    // 이벤트 연결
+    $('btnSaveApi').addEventListener('click', async () => {
+      state.api = {
+        gasUrl: $('gasUrl').value.trim(),
+        apiToken: $('apiToken').value.trim()
+      };
+      saveJson(STORAGE_KEYS.API, state.api);
+
+      setActionLoading(true);
+      try {
+        const data = await callGas('ping');
+        setLog(`연결 성공! 시트 '${data.sheetName}' (헤더 ${data.headerRow}행, 날짜 ${data.dateRowCount}건 인식)`);
+        $('apiSettingsDetails').open = false;
+        await fetchSheetStatus();
+      } catch (err) {
+        setSheetBadge('error', `연결 테스트 실패: ${err.message}`);
+        setLog(`연결 실패: ${err.message}`);
+      } finally {
+        setActionLoading(false);
+      }
+    });
+
+    $('dateInput').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      state.date = e.target.value;
+      render();
+      fetchSheetStatus();
+    });
+
+    $('btnPrevDay').addEventListener('click', () => {
+      state.date = shiftDate(state.date, -1);
+      render();
+      fetchSheetStatus();
+    });
+
+    $('btnNextDay').addEventListener('click', () => {
+      state.date = shiftDate(state.date, 1);
+      render();
+      fetchSheetStatus();
+    });
+
+    $('btnRefreshSheet').addEventListener('click', fetchSheetStatus);
+
+    $('foodForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('foodName').value.trim();
+      const kcal = Number($('foodKcal').value);
+      const carbs = Number($('foodCarbs').value);
+      const protein = Number($('foodProtein').value);
+      const fat = Number($('foodFat').value);
+
+      if (!name) return;
+
+      if (!state.logs[state.date]) {
+        state.logs[state.date] = { items: [] };
+      }
+      state.logs[state.date].items.push({
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        kcal,
+        carbs,
+        protein,
+        fat
+      });
+      saveJson(STORAGE_KEYS.LOGS, state.logs);
+      e.target.reset();
+      render();
+      setLog(`항목 추가됨: ${name} (${kcal} kcal)`);
+    });
+
+    $('itemList').addEventListener('click', (e) => {
+      const delId = e.target.getAttribute('data-del-id');
+      if (!delId) return;
+      const items = getDayItems(state.date).filter((it) => it.id !== delId);
+      state.logs[state.date] = { items };
+      saveJson(STORAGE_KEYS.LOGS, state.logs);
+      render();
+      setLog('항목을 삭제했습니다.');
+    });
+
+    $('btnCompleteDay').addEventListener('click', async () => {
+      const items = getDayItems(state.date);
+      if (items.length === 0) {
+        alert("기록된 음식이 없습니다.\n기록하지 않는 날이라면 '기록 없음' 버튼을 눌러주세요.");
+        return;
+      }
+
+      const totals = calcTotals(items);
+      const payload = {
+        date: state.date,
+        kcal: Math.round(totals.kcal),
+        carbs: round1(totals.carbs),
+        protein: round1(totals.protein),
+        fat: round1(totals.fat)
+      };
+
+      const ok = confirm(
+        `[${payload.date}] 아래 합계를 garmin 시트 '영양' 탭(J~M열)에 업로드할까요?\n\n` +
+        `• 총 칼로리: ${payload.kcal} kcal\n` +
+        `• 탄수화물: ${payload.carbs} g\n` +
+        `• 단백질: ${payload.protein} g\n` +
+        `• 지방: ${payload.fat} g`
+      );
+      if (!ok) return;
+
+      setActionLoading(true);
+      try {
+        const res = await callGas('upsert_daily', payload);
+        setSheetBadge('recorded', `시트(${res.row}행) 업로드 완료 · ${res.syncedAt}`);
+        setLog(`업로드 성공 (${res.actionTaken}, ${res.row}행): ${payload.kcal} kcal`);
+      } catch (err) {
+        setLog(`업로드 실패: ${err.message}`);
+        alert('업로드 실패: ' + err.message);
+      } finally {
+        setActionLoading(false);
+      }
+    });
+
+    $('btnNoRecord').addEventListener('click', async () => {
+      const ok = confirm(
+        `[${state.date}]을 '기록 없음'으로 처리할까요?\n\n` +
+        `A열에 날짜만 유지하고 J~M열을 완전 공란으로 비워 시트 평균 계산에서 자동 제외됩니다.`
+      );
+      if (!ok) return;
+
+      setActionLoading(true);
+      try {
+        const res = await callGas('mark_empty', { date: state.date });
+        setSheetBadge('no_record', `시트(${res.row}행) 공란 처리 완료 · ${res.syncedAt}`);
+        setLog(`기록 없음 처리 완료 (${res.actionTaken}, ${res.row}행)`);
+      } catch (err) {
+        setLog(`기록 없음 처리 실패: ${err.message}`);
+        alert('처리 실패: ' + err.message);
+      } finally {
+        setActionLoading(false);
+      }
+    });
+
+    // 초기화
+    $('gasUrl').value = state.api.gasUrl || '';
+    $('apiToken').value = state.api.apiToken || '';
+    if (!state.api.gasUrl || !state.api.apiToken) {
+      $('apiSettingsDetails').open = true;
+    }
+    render();
+    fetchSheetStatus();
+  </script>
+</body>
+</html>
