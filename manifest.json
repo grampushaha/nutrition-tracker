@@ -1,0 +1,8 @@
+{
+  "name": "영양기록",
+  "short_name": "영양기록",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#111827"
+}
