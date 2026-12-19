@@ -134,7 +134,7 @@
     <div class="topbar">
       <div class="topbar-left">
         <h1>영양기록</h1>
-        <span class="ver-tag">v0.8.1</span>
+        <span class="ver-tag">v0.8.3</span>
       </div>
       <button id="btnOpenSettings" class="icon-btn" type="button">⚙️ 설정</button>
     </div>
@@ -661,7 +661,7 @@
     function setActionLoading(loading) {
       $('btnCompleteDay').disabled = loading; $('btnNoRecord').disabled = loading; $('btnRefreshSheet').disabled = loading;
     }
-    async function callGas(action, payload = {}, timeoutMs = 30000) {
+    async function callGas(action, payload = {}, timeoutMs = 120000) {
       const { gasUrl, apiToken } = state.api;
       if (!gasUrl || !apiToken) { openSettingsModal('api'); throw new Error('먼저 [설정 > 시트·AI연동]에서 GAS URL과 API 토큰을 저장해 주세요.'); }
       const ctrl = new AbortController();
@@ -677,7 +677,7 @@
         if (!json.ok) throw new Error(json.error || '서버 오류');
         return json.data;
       } catch (err) {
-        if (err.name === 'AbortError') throw new Error('요청 시간이 초과되었습니다(30초). 다시 시도하거나 직접 입력해 주세요.');
+        if (err.name === 'AbortError') throw new Error('요청 시간이 초과되었습니다(120초). 다시 시도하거나 직접 입력해 주세요.');
         throw err;
       } finally { clearTimeout(timer); }
     }
@@ -987,7 +987,7 @@
       const btn = $('btnAnalyzeFoodPhoto'); btn.disabled = true; btn.textContent = '⏳ AI가 음식을 분석 중입니다...';
       $('foodAiError').style.display = 'none'; $('foodReviewWrap').style.display = 'none';
       try {
-        const data = await callGas('analyze_food', { mode:'food_photo', imageBase64:state.foodPhotoBase64, mimeType:'image/jpeg', text:$('foodHintInput').value.trim() }, 30000);
+        const data = await callGas('analyze_food', { mode:'food_photo', imageBase64:state.foodPhotoBase64, mimeType:'image/jpeg', text:$('foodHintInput').value.trim() }, 120000);
         renderAiReviewList('foodReviewList', data.items); $('foodReviewWrap').style.display = 'block';
         if (data.fallbackUsed) showToast(`보조 모델(${data.model})로 분석 완료`);
       } catch (err) { showAiError('foodAiError', err.message); }
@@ -1016,7 +1016,7 @@
       const btn = $('btnAnalyzeLabelPhoto'); btn.disabled = true; btn.textContent = '⏳ 성분표 숫자를 읽는 중입니다...';
       $('labelAiError').style.display = 'none'; $('labelResultWrap').style.display = 'none';
       try {
-        const data = await callGas('analyze_food', { mode:'label_photo', imageBase64:state.labelPhotoBase64, mimeType:'image/jpeg', text:$('labelHintInput').value.trim() }, 30000);
+        const data = await callGas('analyze_food', { mode:'label_photo', imageBase64:state.labelPhotoBase64, mimeType:'image/jpeg', text:$('labelHintInput').value.trim() }, 120000);
         state.labelBaseItem = data.items[0];
         $('labelNoteBox').textContent = '💡 추출 기준: ' + (state.labelBaseItem.note || '표기 기준량 100%');
         $('labelRatioInput').value = '100';
@@ -1056,7 +1056,7 @@
       const btn = $('btnAnalyzeText'); btn.disabled = true; btn.textContent = '⏳ AI가 영양소를 계산 중입니다...';
       $('textAiError').style.display = 'none'; $('textReviewWrap').style.display = 'none';
       try {
-        const data = await callGas('analyze_food', { mode:'text', text }, 30000);
+        const data = await callGas('analyze_food', { mode:'text', text }, 120000);
         renderAiReviewList('textReviewList', data.items); $('textReviewWrap').style.display = 'block';
         if (data.fallbackUsed) showToast(`보조 모델(${data.model})로 분석 완료`);
       } catch (err) { showAiError('textAiError', err.message); }
