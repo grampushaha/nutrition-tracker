@@ -8,577 +8,137 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #2563eb;
-      --primary-soft: #eff6ff;
-      --success: #059669;
-      --success-soft: #d1fae5;
-      --warn: #d97706;
-      --warn-soft: #fef3c7;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --carbs: #f59e0b;
-      --protein: #2563eb;
-      --fat: #10b981;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 108px;
-    }
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 12px 14px;
-    }
-
-    /* Header */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .topbar h1 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-    .ver-tag {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      background: #e5e7eb;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-    .icon-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    /* Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-    .badge-unrecorded { background: #e5e7eb; color: #374151; }
-    .badge-recorded { background: var(--success-soft); color: #065f46; }
-    .badge-empty { background: var(--warn-soft); color: #92400e; }
-    .badge-error { background: var(--danger-soft); color: #991b1b; }
-
-    /* Cards */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-    }
-
-    /* Date Bar */
-    .date-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .date-row input[type="date"] {
-      flex: 1;
-      text-align: center;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 8px 10px;
-    }
-    .date-sub {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .sheet-note {
-      font-size: 12px;
-      color: var(--muted);
-      flex: 1;
-    }
-
-    /* Mode Chips */
-    .mode-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 0 4px;
-      scrollbar-width: none;
-    }
-    .mode-scroll::-webkit-scrollbar { display: none; }
-    .mode-chip {
-      flex: 0 0 auto;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .mode-chip.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .mode-chip .chip-kcal {
-      font-size: 11px;
-      font-weight: 600;
-      opacity: 0.8;
-    }
-
-    /* Dashboard */
-    .kcal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
-    }
-    .kcal-main {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-    .kcal-target {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .kcal-pct {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--primary);
-    }
-    .kcal-pct.over { color: var(--danger); }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: #e5e7eb;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-    .progress-fill.kcal { background: var(--primary); }
-    .progress-fill.carbs { background: var(--carbs); }
-    .progress-fill.protein { background: var(--protein); }
-    .progress-fill.fat { background: var(--fat); }
-    .progress-fill.over { background: var(--danger); }
-
-    .kcal-remain {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-      text-align: right;
-      font-weight: 600;
-    }
-    .kcal-remain.over { color: var(--danger); }
-
-    .macro-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .macro-box {
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 8px;
-    }
-    .macro-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 5px;
-    }
-    .macro-name { font-size: 12px; font-weight: 700; }
-    .macro-pct { font-size: 11.5px; font-weight: 800; }
-    .macro-pct.over { color: var(--danger); }
-    .macro-vals {
-      font-size: 12px;
-      font-weight: 700;
-      margin-top: 6px;
-    }
-    .macro-vals span { color: var(--muted); font-weight: 500; font-size: 11px; }
-    .macro-rem {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .macro-rem.over { color: var(--danger); font-weight: 600; }
-
-    /* Meal Sections */
-    .meal-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .meal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .meal-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .meal-title {
-      font-size: 15px;
-      font-weight: 800;
-    }
-    .meal-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .btn-add-meal {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .meal-items {
-      margin-top: 8px;
-      border-top: 1px solid #f3f4f6;
-    }
-    .meal-empty {
-      font-size: 12.5px;
-      color: #9ca3af;
-      padding: 8px 0 2px;
-    }
-    .food-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 0;
-      border-bottom: 1px solid #f3f4f6;
-      cursor: pointer;
-    }
-    .food-item:last-child { border-bottom: none; padding-bottom: 2px; }
-    .food-name {
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .food-tag {
-      font-size: 10px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: #f3f4f6;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .food-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .food-kcal {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      text-align: right;
-    }
-
-    /* Form Controls */
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    input[type="date"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 15px;
-      background: #fff;
-      color: var(--text);
-      font-family: inherit;
-    }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
-    .btn-success { background: var(--success); color: #fff; width: 100%; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-soft { background: #f3f4f6; color: var(--text); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .row { display: flex; gap: 8px; align-items: center; }
-
-    /* Bottom Bar */
-    .bottom-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(255, 255, 255, 0.96);
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      backdrop-filter: blur(8px);
-      z-index: 20;
-    }
-    .bottom-inner {
-      max-width: 540px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 8px;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.55);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 18px 18px 0 0;
-      padding: 16px 16px 24px;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .modal-title {
-      font-size: 17px;
-      font-weight: 800;
-      margin: 0;
-    }
-    .btn-close {
-      background: #f3f4f6;
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-
-    /* Tabs inside modal */
-    .seg-tabs {
-      display: flex;
-      background: #f3f4f6;
-      padding: 4px;
-      border-radius: 10px;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
-    .seg-tab {
-      flex: 1;
-      padding: 8px 6px;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .seg-tab.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Meal Selector Pills */
-    .pill-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .pill-btn {
-      padding: 8px 4px;
-      font-size: 13px;
-      background: #f3f4f6;
-      color: var(--muted);
-      border-radius: 8px;
-      border: 1.5px solid transparent;
-    }
-    .pill-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-
-    /* Preset List */
-    .preset-list {
-      max-height: 220px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 8px;
-    }
-    .preset-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border-bottom: 1px solid #f3f4f6;
-      cursor: pointer;
-    }
-    .preset-row:last-child { border-bottom: none; }
-    .preset-row.selected {
-      background: var(--primary-soft);
-    }
-    .preset-preview {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #f9fafb;
-      border: 1px solid var(--border);
-    }
-    .mult-row {
-      display: flex;
-      gap: 6px;
-      margin: 8px 0;
-    }
-    .mult-btn {
-      flex: 1;
-      padding: 7px 4px;
-      font-size: 12.5px;
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .mult-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    /* Settings List Items */
-    .manage-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      background: #f9fafb;
-    }
-    .warn-banner {
-      background: var(--warn-soft);
-      color: #92400e;
-      font-size: 12px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-top: 8px;
-      font-weight: 600;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 84px;
-      transform: translateX(-50%) translateY(16px);
-      background: #111827;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 100;
-      max-width: 90vw;
-      text-align: center;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+      --bg:#f3f4f6; --card:#fff; --text:#111827; --muted:#6b7280; --border:#e5e7eb;
+      --primary:#2563eb; --primary-soft:#eff6ff; --success:#059669; --success-soft:#d1fae5;
+      --warn:#d97706; --warn-soft:#fef3c7; --danger:#dc2626; --danger-soft:#fee2e2;
+      --carbs:#f59e0b; --protein:#2563eb; --fat:#10b981; --ai:#7c3aed; --ai-soft:#f5f3ff;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif; background:var(--bg); color:var(--text); padding-bottom:108px; }
+    .container { max-width:540px; margin:0 auto; padding:12px 14px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .topbar-left { display:flex; align-items:center; gap:8px; }
+    .topbar h1 { margin:0; font-size:19px; font-weight:800; letter-spacing:-0.3px; }
+    .ver-tag { font-size:11px; font-weight:600; color:var(--muted); background:#e5e7eb; padding:2px 6px; border-radius:6px; }
+    .icon-btn { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 11px; font-size:13px; font-weight:600; color:var(--text); cursor:pointer; }
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; }
+    .badge-unrecorded { background:#e5e7eb; color:#374151; }
+    .badge-recorded { background:var(--success-soft); color:#065f46; }
+    .badge-empty { background:var(--warn-soft); color:#92400e; }
+    .badge-error { background:var(--danger-soft); color:#991b1b; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,0.03); }
+    .date-row { display:flex; align-items:center; gap:6px; }
+    .date-row input[type="date"] { flex:1; text-align:center; font-weight:700; font-size:15px; padding:8px 10px; }
+    .date-sub { display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px; flex-wrap:wrap; }
+    .sheet-note { font-size:12px; color:var(--muted); flex:1; }
+    .mode-scroll { display:flex; gap:8px; overflow-x:auto; padding:2px 0 4px; scrollbar-width:none; }
+    .mode-scroll::-webkit-scrollbar { display:none; }
+    .mode-chip { flex:0 0 auto; padding:8px 14px; border-radius:999px; border:1.5px solid var(--border); background:#fff; font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+    .mode-chip.active { border-color:var(--primary); background:var(--primary-soft); color:var(--primary); }
+    .mode-chip .chip-kcal { font-size:11px; font-weight:600; opacity:0.8; }
+    .kcal-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+    .kcal-main { font-size:24px; font-weight:800; letter-spacing:-0.5px; }
+    .kcal-target { font-size:13px; color:var(--muted); font-weight:600; }
+    .kcal-pct { font-size:15px; font-weight:800; color:var(--primary); }
+    .kcal-pct.over, .kcal-remain.over, .macro-pct.over, .macro-rem.over { color:var(--danger); }
+    .progress-track { width:100%; height:10px; background:#e5e7eb; border-radius:999px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:999px; transition:width 0.25s ease; }
+    .progress-fill.kcal { background:var(--primary); }
+    .progress-fill.carbs { background:var(--carbs); }
+    .progress-fill.protein { background:var(--protein); }
+    .progress-fill.fat { background:var(--fat); }
+    .progress-fill.over { background:var(--danger); }
+    .kcal-remain { font-size:12px; color:var(--muted); margin-top:6px; text-align:right; font-weight:600; }
+    .macro-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+    .macro-box { background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:9px 8px; }
+    .macro-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+    .macro-name { font-size:12px; font-weight:700; }
+    .macro-pct { font-size:11.5px; font-weight:800; }
+    .macro-vals { font-size:12px; font-weight:700; margin-top:6px; }
+    .macro-vals span { color:var(--muted); font-weight:500; font-size:11px; }
+    .macro-rem { font-size:11px; color:var(--muted); margin-top:2px; }
+    .macro-rem.over { font-weight:600; }
+    .meal-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+    .meal-header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .meal-title-wrap { display:flex; flex-direction:column; gap:2px; }
+    .meal-title { font-size:15px; font-weight:800; }
+    .meal-sub { font-size:12px; color:var(--muted); }
+    .btn-add-meal { background:var(--primary-soft); color:var(--primary); border:none; border-radius:8px; padding:7px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+    .meal-items { margin-top:8px; border-top:1px solid #f3f4f6; }
+    .meal-empty { font-size:12.5px; color:#9ca3af; padding:8px 0 2px; }
+    .food-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #f3f4f6; cursor:pointer; }
+    .food-item:last-child { border-bottom:none; padding-bottom:2px; }
+    .food-name { font-size:14px; font-weight:600; display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
+    .food-tag { font-size:10px; padding:1px 5px; border-radius:4px; background:#f3f4f6; color:var(--muted); font-weight:600; }
+    .food-tag.ai { background:var(--ai-soft); color:var(--ai); }
+    .food-meta { font-size:12px; color:var(--muted); margin-top:2px; }
+    .food-kcal { font-size:14px; font-weight:700; white-space:nowrap; text-align:right; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:4px; }
+    input[type="text"],input[type="password"],input[type="number"],input[type="date"],select,textarea {
+      width:100%; padding:10px; border:1px solid var(--border); border-radius:9px; font-size:15px; background:#fff; color:var(--text); font-family:inherit;
+    }
+    button { border:none; border-radius:10px; padding:11px 14px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
+    button:disabled { opacity:0.45; cursor:not-allowed; }
+    .btn-primary { background:var(--primary); color:#fff; width:100%; }
+    .btn-ai { background:var(--ai); color:#fff; width:100%; }
+    .btn-success { background:var(--success); color:#fff; width:100%; }
+    .btn-outline { background:#fff; color:var(--text); border:1px solid var(--border); }
+    .btn-soft { background:#f3f4f6; color:var(--text); }
+    .btn-danger { background:var(--danger-soft); color:var(--danger); }
+    .btn-sm { padding:6px 10px; font-size:12px; border-radius:7px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .bottom-bar { position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,0.96); border-top:1px solid var(--border); padding:10px 14px; backdrop-filter:blur(8px); z-index:20; }
+    .bottom-inner { max-width:540px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(17,24,39,0.55); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+    .modal-backdrop.open { display:flex; }
+    .modal-sheet { width:100%; max-width:540px; max-height:92vh; overflow-y:auto; background:#fff; border-radius:18px 18px 0 0; padding:16px 16px 26px; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .modal-title { font-size:17px; font-weight:800; margin:0; }
+    .btn-close { background:#f3f4f6; color:var(--text); padding:6px 10px; border-radius:8px; font-size:13px; }
+    .seg-tabs { display:flex; background:#f3f4f6; padding:4px; border-radius:10px; gap:4px; margin-bottom:12px; }
+    .seg-tab { flex:1; padding:8px 4px; border-radius:8px; background:transparent; color:var(--muted); font-size:12.5px; font-weight:700; white-space:nowrap; }
+    .seg-tab.active { background:#fff; color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,0.08); }
+    .pill-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
+    .pill-btn { padding:7px 4px; font-size:13px; background:#f3f4f6; color:var(--muted); border-radius:8px; border:1.5px solid transparent; }
+    .pill-btn.active { background:var(--primary-soft); color:var(--primary); border-color:var(--primary); }
+    .preset-list { max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; margin-top:8px; }
+    .preset-row { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid #f3f4f6; cursor:pointer; }
+    .preset-row:last-child { border-bottom:none; }
+    .preset-row.selected { background:var(--primary-soft); }
+    .preset-preview { margin-top:10px; padding:12px; border-radius:10px; background:#f9fafb; border:1px solid var(--border); }
+    .mult-row { display:flex; gap:6px; margin:8px 0; }
+    .mult-btn { flex:1; padding:7px 4px; font-size:12.5px; background:#fff; border:1px solid var(--border); color:var(--text); }
+    .mult-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .photo-pickers { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .photo-btn { display:flex; align-items:center; justify-content:center; gap:6px; padding:12px 10px; border-radius:10px; border:1.5px dashed #cbd5e1; background:#f8fafc; color:var(--text); font-size:13.5px; font-weight:700; cursor:pointer; }
+    .photo-preview-wrap { display:none; margin-bottom:10px; text-align:center; background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:8px; }
+    .photo-preview-wrap img { max-width:100%; max-height:180px; border-radius:8px; object-fit:contain; }
+    .img-meta { font-size:11.5px; color:var(--muted); margin-top:4px; }
+    .ai-error-box { display:none; background:var(--danger-soft); color:#991b1b; padding:10px; border-radius:10px; font-size:12.5px; margin-top:10px; }
+    .ai-review-card { background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; }
+    .ai-review-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+    .ai-review-head input[type="checkbox"] { width:18px; height:18px; accent-color:var(--primary); flex-shrink:0; }
+    .ai-note { font-size:11.5px; color:var(--ai); background:var(--ai-soft); padding:5px 8px; border-radius:6px; margin-bottom:8px; }
+    .mini-input { padding:7px 6px !important; font-size:13.5px !important; text-align:center; }
+    .manage-card { border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#f9fafb; }
+    .warn-banner { background:var(--warn-soft); color:#92400e; font-size:12px; padding:8px 10px; border-radius:8px; margin-top:8px; font-weight:600; }
+    .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%) translateY(16px); background:#111827; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:all 0.25s ease; z-index:100; max-width:90vw; text-align:center; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- 상단 헤더 -->
     <div class="topbar">
       <div class="topbar-left">
         <h1>영양기록</h1>
-        <span class="ver-tag">v0.5</span>
+        <span class="ver-tag">v0.8.1</span>
       </div>
       <button id="btnOpenSettings" class="icon-btn" type="button">⚙️ 설정</button>
     </div>
 
-    <!-- 1. 날짜 이동 & 시트 상태 -->
     <div class="card">
       <div class="date-row">
         <button id="btnPrevDay" class="btn-outline" type="button" style="width:42px;padding:8px;">◀</button>
@@ -592,72 +152,45 @@
       </div>
     </div>
 
-    <!-- 2. 모드 선택 & 실시간 달성률 대시보드 -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-size:12px;font-weight:700;color:var(--muted);">오늘 목표 모드</span>
         <button id="btnQuickModeEdit" class="btn-soft btn-sm" type="button">모드 편집</button>
       </div>
       <div id="modeChips" class="mode-scroll"></div>
-
       <div style="margin-top:12px;">
         <div class="kcal-header">
-          <div>
-            <span id="dashKcal" class="kcal-main">0</span>
-            <span id="dashKcalTarget" class="kcal-target">/ 0 kcal</span>
-          </div>
+          <div><span id="dashKcal" class="kcal-main">0</span> <span id="dashKcalTarget" class="kcal-target">/ 0 kcal</span></div>
           <span id="dashKcalPct" class="kcal-pct">0%</span>
         </div>
-        <div class="progress-track">
-          <div id="barKcal" class="progress-fill kcal" style="width:0%;"></div>
-        </div>
+        <div class="progress-track"><div id="barKcal" class="progress-fill kcal" style="width:0%;"></div></div>
         <div id="dashKcalRem" class="kcal-remain">남음 0 kcal</div>
       </div>
-
       <div class="macro-grid">
         <div class="macro-box">
-          <div class="macro-top">
-            <span class="macro-name">탄수화물</span>
-            <span id="pctCarbs" class="macro-pct">0%</span>
-          </div>
-          <div class="progress-track" style="height:6px;">
-            <div id="barCarbs" class="progress-fill carbs" style="width:0%;"></div>
-          </div>
+          <div class="macro-top"><span class="macro-name">탄수화물</span><span id="pctCarbs" class="macro-pct">0%</span></div>
+          <div class="progress-track" style="height:6px;"><div id="barCarbs" class="progress-fill carbs" style="width:0%;"></div></div>
           <div id="valCarbs" class="macro-vals">0 <span>/ 0g</span></div>
           <div id="remCarbs" class="macro-rem">남음 0g</div>
         </div>
-
         <div class="macro-box">
-          <div class="macro-top">
-            <span class="macro-name">단백질</span>
-            <span id="pctProtein" class="macro-pct">0%</span>
-          </div>
-          <div class="progress-track" style="height:6px;">
-            <div id="barProtein" class="progress-fill protein" style="width:0%;"></div>
-          </div>
+          <div class="macro-top"><span class="macro-name">단백질</span><span id="pctProtein" class="macro-pct">0%</span></div>
+          <div class="progress-track" style="height:6px;"><div id="barProtein" class="progress-fill protein" style="width:0%;"></div></div>
           <div id="valProtein" class="macro-vals">0 <span>/ 0g</span></div>
           <div id="remProtein" class="macro-rem">남음 0g</div>
         </div>
-
         <div class="macro-box">
-          <div class="macro-top">
-            <span class="macro-name">지방</span>
-            <span id="pctFat" class="macro-pct">0%</span>
-          </div>
-          <div class="progress-track" style="height:6px;">
-            <div id="barFat" class="progress-fill fat" style="width:0%;"></div>
-          </div>
+          <div class="macro-top"><span class="macro-name">지방</span><span id="pctFat" class="macro-pct">0%</span></div>
+          <div class="progress-track" style="height:6px;"><div id="barFat" class="progress-fill fat" style="width:0%;"></div></div>
           <div id="valFat" class="macro-vals">0 <span>/ 0g</span></div>
           <div id="remFat" class="macro-rem">남음 0g</div>
         </div>
       </div>
     </div>
 
-    <!-- 3. 끼니별 식단 섹션 (아침 / 점심 / 저녁 / 간식) -->
     <div id="mealSections"></div>
   </div>
 
-  <!-- 하단 고정 마감 바 -->
   <div class="bottom-bar">
     <div class="bottom-inner">
       <button id="btnCompleteDay" class="btn-success" type="button">영양 섭취 완료</button>
@@ -665,7 +198,7 @@
     </div>
   </div>
 
-  <!-- 모달 1: 음식 추가 / 수정 -->
+  <!-- 모달 1: 음식 추가/수정 -->
   <div id="foodModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -673,7 +206,6 @@
         <button class="btn-close" type="button" data-close-modal="foodModal">닫기</button>
       </div>
 
-      <!-- 끼니 선택 -->
       <div class="pill-row" id="mealTypePills">
         <button type="button" class="pill-btn" data-meal="breakfast">아침</button>
         <button type="button" class="pill-btn" data-meal="lunch">점심</button>
@@ -681,17 +213,17 @@
         <button type="button" class="pill-btn" data-meal="snack">간식</button>
       </div>
 
-      <!-- 입력 방식 탭 (수정 모드에서는 숨김) -->
       <div id="inputMethodTabs" class="seg-tabs">
-        <button type="button" class="seg-tab active" data-input-tab="preset">정형화 프리셋</button>
-        <button type="button" class="seg-tab" data-input-tab="manual">직접 입력</button>
+        <button type="button" class="seg-tab active" data-input-tab="preset">프리셋</button>
+        <button type="button" class="seg-tab" data-input-tab="food_photo">음식사진</button>
+        <button type="button" class="seg-tab" data-input-tab="label_photo">성분표</button>
+        <button type="button" class="seg-tab" data-input-tab="text">텍스트</button>
       </div>
 
-      <!-- 탭 A: 프리셋 입력 -->
+      <!-- 1. 프리셋 -->
       <div id="panePreset">
         <input id="presetSearch" type="text" placeholder="음식 이름 검색 (예: 바나나, 요거트)" />
         <div id="presetPickerList" class="preset-list"></div>
-
         <div id="presetSelectedBox" class="preset-preview" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong id="selPresetName" style="font-size:14px;"></strong>
@@ -712,42 +244,118 @@
         </div>
       </div>
 
-      <!-- 탭 B: 직접 입력 / 수정 -->
-      <form id="manualForm" style="display:none;flex-direction:column;gap:9px;">
-        <div>
-          <label for="mName">음식명</label>
-          <input id="mName" type="text" placeholder="예: 닭가슴살 150g" required />
+      <!-- 2. 음식 사진 AI -->
+      <div id="paneFoodPhoto" style="display:none;">
+        <input id="foodCamInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+        <input id="foodGalInput" type="file" accept="image/*" style="display:none;" />
+        <div class="photo-pickers">
+          <button id="btnFoodCam" type="button" class="photo-btn">📷 카메라 촬영</button>
+          <button id="btnFoodGal" type="button" class="photo-btn">🖼️ 앨범에서 선택</button>
         </div>
-        <div class="grid-3">
-          <div>
-            <label for="mCarbs">탄수화물 (g)</label>
-            <input id="mCarbs" type="number" step="0.1" min="0" placeholder="0" required />
+        <div id="foodPreviewWrap" class="photo-preview-wrap">
+          <img id="foodPreviewImg" alt="음식 미리보기" />
+          <div id="foodImgMeta" class="img-meta"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="foodHintInput">추가 메모 (선택 — 분량/조리법 힌트)</label>
+          <input id="foodHintInput" type="text" placeholder="예: 밥은 반공기만 먹음, 올리브오일 사용" />
+        </div>
+        <button id="btnAnalyzeFoodPhoto" type="button" class="btn-ai" disabled>✨ AI로 음식 사진 분석하기</button>
+        <div id="foodAiError" class="ai-error-box"></div>
+        <div id="foodReviewWrap" style="display:none;margin-top:12px;">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">AI 추정 결과 확인 및 수정</div>
+          <div id="foodReviewList"></div>
+          <button id="btnSaveFoodReview" type="button" class="btn-primary" style="margin-top:4px;">선택 항목 저장하기</button>
+        </div>
+      </div>
+
+      <!-- 3. 영양성분표 사진 AI -->
+      <div id="paneLabelPhoto" style="display:none;">
+        <input id="labelCamInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+        <input id="labelGalInput" type="file" accept="image/*" style="display:none;" />
+        <div class="photo-pickers">
+          <button id="btnLabelCam" type="button" class="photo-btn">📷 성분표 촬영</button>
+          <button id="btnLabelGal" type="button" class="photo-btn">🖼️ 앨범에서 선택</button>
+        </div>
+        <div id="labelPreviewWrap" class="photo-preview-wrap">
+          <img id="labelPreviewImg" alt="성분표 미리보기" />
+          <div id="labelImgMeta" class="img-meta"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="labelHintInput">제품명 또는 참고 메모 (선택)</label>
+          <input id="labelHintInput" type="text" placeholder="예: 풀무원 그릭요거트" />
+        </div>
+        <button id="btnAnalyzeLabelPhoto" type="button" class="btn-ai" disabled>✨ AI로 영양성분표 추출하기</button>
+        <div id="labelAiError" class="ai-error-box"></div>
+        <div id="labelResultWrap" style="display:none;margin-top:12px;">
+          <div id="labelNoteBox" class="ai-note"></div>
+          <label>실제 섭취 비율 조절 (표기 기준량 대비)</label>
+          <div class="mult-row">
+            <button type="button" class="mult-btn ratio-btn" data-ratio="50">50%</button>
+            <button type="button" class="mult-btn ratio-btn active" data-ratio="100">100%</button>
+            <button type="button" class="mult-btn ratio-btn" data-ratio="150">150%</button>
+            <button type="button" class="mult-btn ratio-btn" data-ratio="200">200%</button>
+          </div>
+          <div class="row" style="margin-bottom:10px;">
+            <label for="labelRatioInput" style="margin:0;white-space:nowrap;">직접 비율 (%):</label>
+            <input id="labelRatioInput" type="number" step="5" min="5" value="100" style="padding:7px 10px;" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div><label for="lblName">음식명</label><input id="lblName" type="text" /></div>
+            <div class="grid-4">
+              <div><label for="lblKcal">kcal</label><input id="lblKcal" type="number" step="1" min="0" class="mini-input" /></div>
+              <div><label for="lblCarbs">탄(g)</label><input id="lblCarbs" type="number" step="0.1" min="0" class="mini-input" /></div>
+              <div><label for="lblProtein">단(g)</label><input id="lblProtein" type="number" step="0.1" min="0" class="mini-input" /></div>
+              <div><label for="lblFat">지(g)</label><input id="lblFat" type="number" step="0.1" min="0" class="mini-input" /></div>
+            </div>
+            <button id="btnSaveLabelItem" type="button" class="btn-primary" style="margin-top:4px;">확인 후 저장하기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 텍스트 (AI 자연어 / 숫자 직접입력) -->
+      <div id="paneText" style="display:none;">
+        <div id="textSubTabs" class="seg-tabs" style="margin-bottom:10px;">
+          <button type="button" class="seg-tab active" data-text-sub="ai_text">✨ AI 자연어 분석</button>
+          <button type="button" class="seg-tab" data-text-sub="manual">⌨️ 숫자 직접입력</button>
+        </div>
+
+        <div id="subPaneAiText">
+          <label for="aiTextInput">먹은 음식과 양을 편하게 적어주세요</label>
+          <textarea id="aiTextInput" rows="3" placeholder="예: 닭가슴살 150g, 햇반 210g, 계란후라이 2개(올리브오일)"></textarea>
+          <button id="btnAnalyzeText" type="button" class="btn-ai" style="margin-top:8px;">✨ AI로 영양소 계산하기</button>
+          <div id="textAiError" class="ai-error-box"></div>
+          <div id="textReviewWrap" style="display:none;margin-top:12px;">
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;">AI 분석 결과 확인 및 수정</div>
+            <div id="textReviewList"></div>
+            <button id="btnSaveTextReview" type="button" class="btn-primary" style="margin-top:4px;">선택 항목 저장하기</button>
+          </div>
+        </div>
+
+        <form id="manualForm" style="display:none;flex-direction:column;gap:9px;">
+          <div><label for="mName">음식명</label><input id="mName" type="text" placeholder="예: 닭가슴살 150g" required /></div>
+          <div class="grid-3">
+            <div><label for="mCarbs">탄수화물 (g)</label><input id="mCarbs" type="number" step="0.1" min="0" placeholder="0" required /></div>
+            <div><label for="mProtein">단백질 (g)</label><input id="mProtein" type="number" step="0.1" min="0" placeholder="0" required /></div>
+            <div><label for="mFat">지방 (g)</label><input id="mFat" type="number" step="0.1" min="0" placeholder="0" required /></div>
           </div>
           <div>
-            <label for="mProtein">단백질 (g)</label>
-            <input id="mProtein" type="number" step="0.1" min="0" placeholder="0" required />
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <label for="mKcal" style="margin:0;">칼로리 (kcal)</label>
+              <button id="btnCalcKcalFromMacros" type="button" class="btn-soft btn-sm" style="padding:3px 8px;">탄단지 → 칼로리 자동계산</button>
+            </div>
+            <input id="mKcal" type="number" step="1" min="0" placeholder="0" required />
           </div>
-          <div>
-            <label for="mFat">지방 (g)</label>
-            <input id="mFat" type="number" step="0.1" min="0" placeholder="0" required />
+          <div class="row" style="margin-top:4px;">
+            <button id="btnDeleteFood" type="button" class="btn-danger" style="display:none;width:36%;">삭제</button>
+            <button id="btnSubmitManual" type="submit" class="btn-primary">저장하기</button>
           </div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <label for="mKcal" style="margin:0;">칼로리 (kcal)</label>
-            <button id="btnCalcKcalFromMacros" type="button" class="btn-soft btn-sm" style="padding:3px 8px;">탄단지 → 칼로리 자동계산</button>
-          </div>
-          <input id="mKcal" type="number" step="1" min="0" placeholder="0" required />
-        </div>
-        <div class="row" style="margin-top:4px;">
-          <button id="btnDeleteFood" type="button" class="btn-danger" style="display:none;width:36%;">삭제</button>
-          <button id="btnSubmitManual" type="submit" class="btn-primary">저장하기</button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 
-  <!-- 모달 2: 설정 (목표·모드 / 프리셋 관리 / 시트 연동) -->
+  <!-- 모달 2: 설정 -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -758,26 +366,17 @@
       <div id="settingsTabs" class="seg-tabs">
         <button type="button" class="seg-tab active" data-set-tab="modes">목표·모드</button>
         <button type="button" class="seg-tab" data-set-tab="presets">프리셋</button>
-        <button type="button" class="seg-tab" data-set-tab="api">시트연동</button>
+        <button type="button" class="seg-tab" data-set-tab="api">시트·AI연동</button>
       </div>
 
-      <!-- 설정 탭 1: 체중·계수 & 모드 관리 -->
+      <!-- 설정 1: 목표·모드 -->
       <div id="setPaneModes">
         <div class="manage-card">
           <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">체중 및 탄단지 기준 계수</div>
           <div class="grid-3">
-            <div>
-              <label for="setWeight">체중 (kg)</label>
-              <input id="setWeight" type="number" step="0.1" min="20" />
-            </div>
-            <div>
-              <label for="setProteinCoeff">단백질 (g/kg)</label>
-              <input id="setProteinCoeff" type="number" step="0.1" min="0.1" />
-            </div>
-            <div>
-              <label for="setFatCoeff">지방 (g/kg)</label>
-              <input id="setFatCoeff" type="number" step="0.1" min="0.1" />
-            </div>
+            <div><label for="setWeight">체중 (kg)</label><input id="setWeight" type="number" step="0.1" min="20" /></div>
+            <div><label for="setProteinCoeff">단백질 (g/kg)</label><input id="setProteinCoeff" type="number" step="0.1" min="0.1" /></div>
+            <div><label for="setFatCoeff">지방 (g/kg)</label><input id="setFatCoeff" type="number" step="0.1" min="0.1" /></div>
           </div>
           <label style="display:flex;align-items:center;gap:6px;margin-top:10px;color:var(--text);font-size:12.5px;cursor:pointer;">
             <input id="chkRecalcAllModes" type="checkbox" style="width:auto;" />
@@ -792,38 +391,20 @@
         </div>
         <div id="modesManageList"></div>
 
-        <!-- 모드 추가/수정 인라인 폼 -->
         <div id="modeEditorBox" class="manage-card" style="display:none;background:#eff6ff;border-color:#bfdbfe;margin-top:10px;">
           <div id="modeEditorTitle" style="font-size:14px;font-weight:800;margin-bottom:8px;">새 모드 추가</div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div class="grid-2">
-              <div>
-                <label for="edModeName">모드 이름</label>
-                <input id="edModeName" type="text" placeholder="예: 유산소, 근력" />
-              </div>
-              <div>
-                <label for="edModeKcal">목표 칼로리 (kcal)</label>
-                <input id="edModeKcal" type="number" step="10" min="0" placeholder="2750" />
-              </div>
+              <div><label for="edModeName">모드 이름</label><input id="edModeName" type="text" placeholder="예: 유산소, 근력" /></div>
+              <div><label for="edModeKcal">목표 칼로리 (kcal)</label><input id="edModeKcal" type="number" step="10" min="0" placeholder="2750" /></div>
             </div>
             <button id="btnAutoCalcModeMacros" type="button" class="btn-outline btn-sm">체중·계수로 탄단지 자동 계산하기</button>
             <div class="grid-3">
-              <div>
-                <label for="edModeCarbs">탄수화물 (g)</label>
-                <input id="edModeCarbs" type="number" step="0.1" min="0" />
-              </div>
-              <div>
-                <label for="edModeProtein">단백질 (g)</label>
-                <input id="edModeProtein" type="number" step="0.1" min="0" />
-              </div>
-              <div>
-                <label for="edModeFat">지방 (g)</label>
-                <input id="edModeFat" type="number" step="0.1" min="0" />
-              </div>
+              <div><label for="edModeCarbs">탄수화물 (g)</label><input id="edModeCarbs" type="number" step="0.1" min="0" /></div>
+              <div><label for="edModeProtein">단백질 (g)</label><input id="edModeProtein" type="number" step="0.1" min="0" /></div>
+              <div><label for="edModeFat">지방 (g)</label><input id="edModeFat" type="number" step="0.1" min="0" /></div>
             </div>
-            <div id="modeWarnBanner" class="warn-banner" style="display:none;">
-              단백질·지방 칼로리가 목표 칼로리를 초과하여 탄수화물이 0g으로 고정되었습니다.
-            </div>
+            <div id="modeWarnBanner" class="warn-banner" style="display:none;">단백질·지방 칼로리가 목표 칼로리를 초과하여 탄수화물이 0g으로 고정되었습니다.</div>
             <div class="row">
               <button id="btnCancelModeEdit" type="button" class="btn-outline" style="flex:1;">취소</button>
               <button id="btnSaveModeEdit" type="button" class="btn-primary" style="flex:2;">모드 저장</button>
@@ -832,43 +413,24 @@
         </div>
       </div>
 
-      <!-- 설정 탭 2: 정형화 프리셋 관리 -->
+      <!-- 설정 2: 프리셋 -->
       <div id="setPanePresets" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:14px;">자주 먹는 음식 프리셋</strong>
           <button id="btnOpenNewPreset" type="button" class="btn-soft btn-sm">+ 프리셋 추가</button>
         </div>
-
         <div id="presetEditorBox" class="manage-card" style="display:none;background:#eff6ff;border-color:#bfdbfe;margin-bottom:10px;">
           <div id="presetEditorTitle" style="font-size:14px;font-weight:800;margin-bottom:8px;">새 프리셋 추가</div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div class="grid-2">
-              <div>
-                <label for="edPreName">음식명</label>
-                <input id="edPreName" type="text" placeholder="예: 풀무원 그릭요거트" />
-              </div>
-              <div>
-                <label for="edPreUnit">기준 단위</label>
-                <input id="edPreUnit" type="text" placeholder="예: 1컵(100g)" />
-              </div>
+              <div><label for="edPreName">음식명</label><input id="edPreName" type="text" placeholder="예: 풀무원 그릭요거트" /></div>
+              <div><label for="edPreUnit">기준 단위</label><input id="edPreUnit" type="text" placeholder="예: 1컵(100g)" /></div>
             </div>
             <div class="grid-2">
-              <div>
-                <label for="edPreKcal">칼로리 (kcal)</label>
-                <input id="edPreKcal" type="number" step="1" min="0" />
-              </div>
-              <div>
-                <label for="edPreCarbs">탄수화물 (g)</label>
-                <input id="edPreCarbs" type="number" step="0.1" min="0" />
-              </div>
-              <div>
-                <label for="edPreProtein">단백질 (g)</label>
-                <input id="edPreProtein" type="number" step="0.1" min="0" />
-              </div>
-              <div>
-                <label for="edPreFat">지방 (g)</label>
-                <input id="edPreFat" type="number" step="0.1" min="0" />
-              </div>
+              <div><label for="edPreKcal">칼로리 (kcal)</label><input id="edPreKcal" type="number" step="1" min="0" /></div>
+              <div><label for="edPreCarbs">탄수화물 (g)</label><input id="edPreCarbs" type="number" step="0.1" min="0" /></div>
+              <div><label for="edPreProtein">단백질 (g)</label><input id="edPreProtein" type="number" step="0.1" min="0" /></div>
+              <div><label for="edPreFat">지방 (g)</label><input id="edPreFat" type="number" step="0.1" min="0" /></div>
             </div>
             <div class="row">
               <button id="btnCancelPresetEdit" type="button" class="btn-outline" style="flex:1;">취소</button>
@@ -876,29 +438,21 @@
             </div>
           </div>
         </div>
-
         <div id="presetsManageList"></div>
       </div>
 
-      <!-- 설정 탭 3: GAS 시트 연동 & 백업 -->
+      <!-- 설정 3: 시트·AI 연동 & 백업 -->
       <div id="setPaneApi" style="display:none;">
         <div class="manage-card" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:13.5px;font-weight:800;">구글 시트 연동 (GAS API)</div>
-          <div>
-            <label for="gasUrl">GAS 웹앱 URL (/exec)</label>
-            <input id="gasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
-          </div>
-          <div>
-            <label for="apiToken">개인 API 토큰</label>
-            <input id="apiToken" type="password" placeholder="스크립트 속성의 API_TOKEN 입력" />
-          </div>
+          <div style="font-size:13.5px;font-weight:800;">구글 시트 및 Gemini AI 연동 (GAS API)</div>
+          <div><label for="gasUrl">GAS 웹앱 URL (/exec)</label><input id="gasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+          <div><label for="apiToken">개인 API 토큰</label><input id="apiToken" type="password" placeholder="스크립트 속성의 API_TOKEN 입력" /></div>
           <button id="btnSaveApi" type="button" class="btn-primary">연동 정보 저장 및 연결 테스트</button>
           <div id="apiTestResult" style="font-size:12px;color:var(--muted);"></div>
         </div>
-
         <div class="manage-card" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
           <div style="font-size:13.5px;font-weight:800;">설정·프리셋 백업 및 복원 (JSON)</div>
-          <div style="font-size:12px;color:var(--muted);">브라우저 초기화 대비용으로 내 모드와 프리셋을 텍스트로 복사해 보관할 수 있습니다.</div>
+          <div style="font-size:12px;color:var(--muted);">내 모드와 프리셋을 텍스트로 복사해 보관할 수 있습니다.</div>
           <div class="row">
             <button id="btnExportBackup" type="button" class="btn-outline" style="flex:1;">백업 텍스트 복사</button>
             <button id="btnToggleImport" type="button" class="btn-outline" style="flex:1;">백업 붙여넣기 복원</button>
@@ -915,440 +469,380 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const STORAGE_KEYS = {
-      API: 'nutri_api_v1',
-      LOGS: 'nutri_logs_v1',
-      SETTINGS: 'nutri_settings_v1',
-      PRESETS: 'nutri_presets_v1'
-    };
-
+    const STORAGE_KEYS = { API:'nutri_api_v1', LOGS:'nutri_logs_v1', SETTINGS:'nutri_settings_v1', PRESETS:'nutri_presets_v1' };
     const MEAL_META = [
-      { key: 'breakfast', label: '아침', emoji: '🌅' },
-      { key: 'lunch',     label: '점심', emoji: '☀️' },
-      { key: 'dinner',    label: '저녁', emoji: '🌙' },
-      { key: 'snack',     label: '간식', emoji: '🍎' }
+      { key:'breakfast', label:'아침', emoji:'🌅' },
+      { key:'lunch',     label:'점심', emoji:'☀️' },
+      { key:'dinner',    label:'저녁', emoji:'🌙' },
+      { key:'snack',     label:'간식', emoji:'🍎' }
     ];
-
+    const INPUT_TAG_MAP = {
+      preset:      { text:'프리셋',   ai:false },
+      food_photo:  { text:'음식사진', ai:true },
+      label_photo: { text:'성분표',   ai:true },
+      ai_text:     { text:'AI텍스트', ai:true }
+    };
     const DEFAULT_SETTINGS = {
-      weightKg: 68.0,
-      proteinPerKg: 2.2,
-      fatPerKg: 1.0,
-      activeModeId: 'rest',
+      weightKg: 68.0, proteinPerKg: 2.2, fatPerKg: 1.0, activeModeId: 'rest',
       modes: [
-        { id: 'rest',    name: '휴식', targetKcal: 2450, carbsG: 309.9, proteinG: 149.6, fatG: 68.0 },
-        { id: 'workout', name: '운동', targetKcal: 2750, carbsG: 384.9, proteinG: 149.6, fatG: 68.0 }
+        { id:'rest',    name:'휴식', targetKcal:2450, carbsG:309.9, proteinG:149.6, fatG:68.0 },
+        { id:'workout', name:'운동', targetKcal:2750, carbsG:384.9, proteinG:149.6, fatG:68.0 }
       ]
     };
-
     const DEFAULT_PRESETS = [
-      { id: 'pre_banana',  name: '바나나',            unitLabel: '1개(100g)', kcal: 93,  carbs: 24.0, protein: 1.1,  fat: 0.3 },
-      { id: 'pre_greek',   name: '풀무원 그릭요거트', unitLabel: '1컵(100g)', kcal: 100, carbs: 6.0,  protein: 8.0,  fat: 5.0 },
-      { id: 'pre_hetbahn', name: '햇반 백미밥',       unitLabel: '1개(210g)', kcal: 315, carbs: 69.0, protein: 5.0,  fat: 1.5 },
-      { id: 'pre_chicken', name: '닭가슴살',          unitLabel: '100g',      kcal: 110, carbs: 1.0,  protein: 23.0, fat: 1.2 }
+      { id:'pre_banana',  name:'바나나',            unitLabel:'1개(100g)', kcal:93,  carbs:24.0, protein:1.1,  fat:0.3 },
+      { id:'pre_greek',   name:'풀무원 그릭요거트', unitLabel:'1컵(100g)', kcal:100, carbs:6.0,  protein:8.0,  fat:5.0 },
+      { id:'pre_hetbahn', name:'햇반 백미밥',       unitLabel:'1개(210g)', kcal:315, carbs:69.0, protein:5.0,  fat:1.5 },
+      { id:'pre_chicken', name:'닭가슴살',          unitLabel:'100g',      kcal:110, carbs:1.0,  protein:23.0, fat:1.2 }
     ];
 
     const $ = (id) => document.getElementById(id);
-
     let state = {
       date: getTodayStr(),
-      api: loadJson(STORAGE_KEYS.API, { gasUrl: '', apiToken: '' }),
+      api: loadJson(STORAGE_KEYS.API, { gasUrl:'', apiToken:'' }),
       logs: loadJson(STORAGE_KEYS.LOGS, {}),
       settings: loadSettings(),
       presets: loadJson(STORAGE_KEYS.PRESETS, DEFAULT_PRESETS),
-      // 모달 임시 상태
-      modalMealType: 'breakfast',
-      editingItemId: null,
-      selectedPresetId: null,
-      editingModeId: null,
-      editingPresetId: null
+      modalMealType: 'breakfast', editingItemId: null, selectedPresetId: null,
+      editingModeId: null, editingPresetId: null,
+      foodPhotoBase64: '', labelPhotoBase64: '', labelBaseItem: null
     };
 
-    /* ==================== 유틸리티 ==================== */
-
     function getTodayStr() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
     }
-
-    function shiftDate(dateStr, deltaDays) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d + deltaDays);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    function shiftDate(dateStr, delta) {
+      const [y,m,d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m-1, d+delta);
+      return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
     }
-
     function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
-      } catch {
-        return JSON.parse(JSON.stringify(fallback));
-      }
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback)); }
+      catch { return JSON.parse(JSON.stringify(fallback)); }
     }
-
     function loadSettings() {
       const s = loadJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
-      if (!Array.isArray(s.modes) || s.modes.length === 0) {
-        s.modes = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.modes));
-      }
-      if (!s.modes.some((m) => m.id === s.activeModeId)) {
-        s.activeModeId = s.modes[0].id;
-      }
+      if (!Array.isArray(s.modes) || !s.modes.length) s.modes = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.modes));
+      if (!s.modes.some((m) => m.id === s.activeModeId)) s.activeModeId = s.modes[0].id;
       return s;
     }
-
-    function saveJson(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+    function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+    function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function calcMacrosByWeight(kcal, w, pCoeff, fCoeff) {
+      const proteinG = round1(w * pCoeff), fatG = round1(w * fCoeff);
+      const rawC = (kcal - (proteinG * 4 + fatG * 9)) / 4;
+      return { carbsG: rawC < 0 ? 0 : round1(rawC), proteinG, fatG, overflow: rawC < 0 };
     }
-
-    function round1(n) {
-      return Math.round((Number(n) || 0) * 10) / 10;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function calcMacrosByWeight(targetKcal, weightKg, proteinPerKg, fatPerKg) {
-      const proteinG = round1(weightKg * proteinPerKg);
-      const fatG = round1(weightKg * fatPerKg);
-      const rawCarbs = (targetKcal - (proteinG * 4 + fatG * 9)) / 4;
-      const carbsG = rawCarbs < 0 ? 0 : round1(rawCarbs);
-      return { carbsG, proteinG, fatG, overflow: rawCarbs < 0 };
-    }
-
     function ensureDayLog(dateStr) {
-      if (!state.logs[dateStr]) {
-        state.logs[dateStr] = { modeId: state.settings.activeModeId, items: [] };
-      }
-      if (!Array.isArray(state.logs[dateStr].items)) {
-        state.logs[dateStr].items = [];
-      }
-      // v0.1 기존 데이터 호환: mealType 없는 항목은 간식으로 보정
-      state.logs[dateStr].items.forEach((it) => {
-        if (!it.mealType) it.mealType = 'snack';
-      });
+      if (!state.logs[dateStr]) state.logs[dateStr] = { modeId: state.settings.activeModeId, items: [] };
+      if (!Array.isArray(state.logs[dateStr].items)) state.logs[dateStr].items = [];
+      state.logs[dateStr].items.forEach((it) => { if (!it.mealType) it.mealType = 'snack'; });
       return state.logs[dateStr];
     }
-
     function getActiveModeForDay(dateStr) {
-      const day = state.logs[dateStr];
-      const modeId = (day && day.modeId) ? day.modeId : state.settings.activeModeId;
+      const modeId = (state.logs[dateStr] && state.logs[dateStr].modeId) || state.settings.activeModeId;
       return state.settings.modes.find((m) => m.id === modeId) || state.settings.modes[0];
     }
-
     function calcTotals(items) {
-      return items.reduce((acc, it) => {
-        acc.kcal += Number(it.kcal) || 0;
-        acc.carbs += Number(it.carbs) || 0;
-        acc.protein += Number(it.protein) || 0;
-        acc.fat += Number(it.fat) || 0;
-        return acc;
-      }, { kcal: 0, carbs: 0, protein: 0, fat: 0 });
+      return items.reduce((a, it) => ({
+        kcal: a.kcal + (Number(it.kcal)||0), carbs: a.carbs + (Number(it.carbs)||0),
+        protein: a.protein + (Number(it.protein)||0), fat: a.fat + (Number(it.fat)||0)
+      }), { kcal:0, carbs:0, protein:0, fat:0 });
     }
-
     let toastTimer = null;
     function showToast(msg) {
-      const el = $('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      const el = $('toast'); el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+    function compressImageFile(file, maxSide = 1024, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.naturalWidth, h = img.naturalHeight;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', quality);
+          const base64 = dataUrl.split(',')[1] || '';
+          resolve({ dataUrl, base64, width: w, height: h, kb: Math.round((base64.length * 3) / 4 / 1024) });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 불러오지 못했습니다. 다른 사진을 선택해 주세요.')); };
+        img.src = url;
+      });
     }
 
-    /* ==================== 메인 화면 렌더링 ==================== */
-
+    /* 렌더링 */
     function renderAll() {
       $('dateInput').value = state.date;
       renderModeChips();
       renderDashboard();
       renderMealSections();
     }
-
     function renderModeChips() {
-      const activeMode = getActiveModeForDay(state.date);
+      const active = getActiveModeForDay(state.date);
       $('modeChips').innerHTML = state.settings.modes.map((m) => `
-        <button type="button" class="mode-chip ${m.id === activeMode.id ? 'active' : ''}" data-select-mode="${m.id}">
+        <button type="button" class="mode-chip ${m.id === active.id ? 'active' : ''}" data-select-mode="${m.id}">
           ${escapeHtml(m.name)} <span class="chip-kcal">${Math.round(m.targetKcal).toLocaleString()}</span>
-        </button>
-      `).join('');
+        </button>`).join('');
     }
-
     function renderDashboard() {
       const mode = getActiveModeForDay(state.date);
-      const day = ensureDayLog(state.date);
-      const totals = calcTotals(day.items);
-
-      // 총 칼로리
-      const kcalNow = Math.round(totals.kcal);
-      const kcalTarget = Math.round(mode.targetKcal || 0);
-      const kcalPct = kcalTarget > 0 ? round1((kcalNow / kcalTarget) * 100) : 0;
-      const kcalOver = kcalNow > kcalTarget && kcalTarget > 0;
-      const kcalDiff = Math.abs(kcalTarget - kcalNow);
-
-      $('dashKcal').textContent = kcalNow.toLocaleString();
-      $('dashKcalTarget').textContent = `/ ${kcalTarget.toLocaleString()} kcal`;
-      $('dashKcalPct').textContent = `${kcalPct}%`;
-      $('dashKcalPct').className = 'kcal-pct' + (kcalOver ? ' over' : '');
-      $('barKcal').style.width = `${Math.min(100, kcalPct)}%`;
-      $('barKcal').className = 'progress-fill kcal' + (kcalOver ? ' over' : '');
-      $('dashKcalRem').textContent = kcalOver ? `초과 +${kcalDiff.toLocaleString()} kcal` : `남음 ${kcalDiff.toLocaleString()} kcal`;
-      $('dashKcalRem').className = 'kcal-remain' + (kcalOver ? ' over' : '');
-
-      // 탄·단·지
+      const totals = calcTotals(ensureDayLog(state.date).items);
+      const kNow = Math.round(totals.kcal), kTgt = Math.round(mode.targetKcal || 0);
+      const kPct = kTgt > 0 ? round1((kNow / kTgt) * 100) : 0;
+      const kOver = kNow > kTgt && kTgt > 0, kDiff = Math.abs(kTgt - kNow);
+      $('dashKcal').textContent = kNow.toLocaleString();
+      $('dashKcalTarget').textContent = `/ ${kTgt.toLocaleString()} kcal`;
+      $('dashKcalPct').textContent = `${kPct}%`;
+      $('dashKcalPct').className = 'kcal-pct' + (kOver ? ' over' : '');
+      $('barKcal').style.width = `${Math.min(100, kPct)}%`;
+      $('barKcal').className = 'progress-fill kcal' + (kOver ? ' over' : '');
+      $('dashKcalRem').textContent = kOver ? `초과 +${kDiff.toLocaleString()} kcal` : `남음 ${kDiff.toLocaleString()} kcal`;
+      $('dashKcalRem').className = 'kcal-remain' + (kOver ? ' over' : '');
       updateMacroCard('Carbs', totals.carbs, mode.carbsG, 'carbs');
       updateMacroCard('Protein', totals.protein, mode.proteinG, 'protein');
       updateMacroCard('Fat', totals.fat, mode.fatG, 'fat');
     }
-
-    function updateMacroCard(key, nowRaw, targetRaw, colorClass) {
-      const now = round1(nowRaw);
-      const target = round1(targetRaw);
-      const pct = target > 0 ? round1((now / target) * 100) : 0;
-      const isOver = now > target && target > 0;
-      const diff = round1(Math.abs(target - now));
-
+    function updateMacroCard(key, nowRaw, tgtRaw, cls) {
+      const now = round1(nowRaw), tgt = round1(tgtRaw);
+      const pct = tgt > 0 ? round1((now / tgt) * 100) : 0;
+      const over = now > tgt && tgt > 0, diff = round1(Math.abs(tgt - now));
       $(`pct${key}`).textContent = `${pct}%`;
-      $(`pct${key}`).className = 'macro-pct' + (isOver ? ' over' : '');
+      $(`pct${key}`).className = 'macro-pct' + (over ? ' over' : '');
       $(`bar${key}`).style.width = `${Math.min(100, pct)}%`;
-      $(`bar${key}`).className = `progress-fill ${colorClass}` + (isOver ? ' over' : '');
-      $(`val${key}`).innerHTML = `${now} <span>/ ${target}g</span>`;
-      $(`rem${key}`).textContent = isOver ? `초과 +${diff}g` : `남음 ${diff}g`;
-      $(`rem${key}`).className = 'macro-rem' + (isOver ? ' over' : '');
+      $(`bar${key}`).className = `progress-fill ${cls}` + (over ? ' over' : '');
+      $(`val${key}`).innerHTML = `${now} <span>/ ${tgt}g</span>`;
+      $(`rem${key}`).textContent = over ? `초과 +${diff}g` : `남음 ${diff}g`;
+      $(`rem${key}`).className = 'macro-rem' + (over ? ' over' : '');
     }
-
     function renderMealSections() {
       const day = ensureDayLog(state.date);
-      const html = MEAL_META.map((meal) => {
+      $('mealSections').innerHTML = MEAL_META.map((meal) => {
         const items = day.items.filter((it) => it.mealType === meal.key);
         const sub = calcTotals(items);
-        const subText = items.length > 0
-          ? `${Math.round(sub.kcal).toLocaleString()} kcal · 탄 ${round1(sub.carbs)} · 단 ${round1(sub.protein)} · 지 ${round1(sub.fat)}`
-          : '기록 없음';
-
-        const listHtml = items.length === 0
-          ? `<div class="meal-empty">아직 기록된 음식이 없습니다.</div>`
-          : items.map((it) => `
-              <div class="food-item" data-edit-item="${it.id}">
-                <div>
-                  <div class="food-name">
-                    ${escapeHtml(it.name)}
-                    ${it.inputMethod === 'preset' ? '<span class="food-tag">프리셋</span>' : ''}
-                  </div>
-                  <div class="food-meta">탄 ${round1(it.carbs)}g · 단 ${round1(it.protein)}g · 지 ${round1(it.fat)}g</div>
-                </div>
-                <div class="food-kcal">${Math.round(it.kcal)} kcal</div>
-              </div>
-            `).join('');
-
-        return `
-          <div class="meal-card">
-            <div class="meal-header">
-              <div class="meal-title-wrap">
-                <div class="meal-title">${meal.emoji} ${meal.label}</div>
-                <div class="meal-sub">${subText}</div>
-              </div>
-              <button type="button" class="btn-add-meal" data-add-meal="${meal.key}">+ 추가</button>
+        const subText = items.length ? `${Math.round(sub.kcal).toLocaleString()} kcal · 탄 ${round1(sub.carbs)} · 단 ${round1(sub.protein)} · 지 ${round1(sub.fat)}` : '기록 없음';
+        const listHtml = !items.length ? '<div class="meal-empty">아직 기록된 음식이 없습니다.</div>' : items.map((it) => {
+          const tag = INPUT_TAG_MAP[it.inputMethod];
+          const tagHtml = tag ? `<span class="food-tag ${tag.ai ? 'ai' : ''}">${tag.text}</span>` : '';
+          return `<div class="food-item" data-edit-item="${it.id}">
+            <div>
+              <div class="food-name">${escapeHtml(it.name)} ${tagHtml}</div>
+              <div class="food-meta">탄 ${round1(it.carbs)}g · 단 ${round1(it.protein)}g · 지 ${round1(it.fat)}g</div>
             </div>
-            <div class="meal-items">${listHtml}</div>
+            <div class="food-kcal">${Math.round(it.kcal)} kcal</div>
+          </div>`;
+        }).join('');
+        return `<div class="meal-card">
+          <div class="meal-header">
+            <div class="meal-title-wrap"><div class="meal-title">${meal.emoji} ${meal.label}</div><div class="meal-sub">${subText}</div></div>
+            <button type="button" class="btn-add-meal" data-add-meal="${meal.key}">+ 추가</button>
           </div>
-        `;
+          <div class="meal-items">${listHtml}</div>
+        </div>`;
       }).join('');
-
-      $('mealSections').innerHTML = html;
     }
 
-    /* ==================== GAS 통신 ==================== */
-
-    function setSheetBadge(status, detailText) {
-      const el = $('sheetBadge');
-      el.className = 'badge';
-      if (status === 'recorded') {
-        el.classList.add('badge-recorded');
-        el.textContent = '시트 업로드 완료';
-      } else if (status === 'no_record') {
-        el.classList.add('badge-empty');
-        el.textContent = '기록 없음 (공란)';
-      } else if (status === 'error') {
-        el.classList.add('badge-error');
-        el.textContent = '연결 오류';
-      } else {
-        el.classList.add('badge-unrecorded');
-        el.textContent = '시트 미등록';
-      }
-      if (detailText) $('sheetInfoText').textContent = detailText;
+    /* GAS API 통신 */
+    function setSheetBadge(status, text) {
+      const el = $('sheetBadge'); el.className = 'badge';
+      if (status === 'recorded') { el.classList.add('badge-recorded'); el.textContent = '시트 업로드 완료'; }
+      else if (status === 'no_record') { el.classList.add('badge-empty'); el.textContent = '기록 없음 (공란)'; }
+      else if (status === 'error') { el.classList.add('badge-error'); el.textContent = '연결 오류'; }
+      else { el.classList.add('badge-unrecorded'); el.textContent = '시트 미등록'; }
+      if (text) $('sheetInfoText').textContent = text;
     }
-
     function setActionLoading(loading) {
-      $('btnCompleteDay').disabled = loading;
-      $('btnNoRecord').disabled = loading;
-      $('btnRefreshSheet').disabled = loading;
+      $('btnCompleteDay').disabled = loading; $('btnNoRecord').disabled = loading; $('btnRefreshSheet').disabled = loading;
     }
-
-    async function callGas(action, payload = {}) {
+    async function callGas(action, payload = {}, timeoutMs = 30000) {
       const { gasUrl, apiToken } = state.api;
-      if (!gasUrl || !apiToken) {
-        openSettingsModal('api');
-        throw new Error('먼저 [설정 > 시트연동]에서 GAS URL과 API 토큰을 저장해 주세요.');
-      }
-      const res = await fetch(gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ token: apiToken, action, payload })
-      });
-      const text = await res.text();
-      let json;
+      if (!gasUrl || !apiToken) { openSettingsModal('api'); throw new Error('먼저 [설정 > 시트·AI연동]에서 GAS URL과 API 토큰을 저장해 주세요.'); }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
-        json = JSON.parse(text);
-      } catch {
-        throw new Error('GAS 응답이 JSON이 아닙니다. 배포 권한과 /exec URL을 확인해 주세요.');
-      }
-      if (!json.ok) throw new Error(json.error || '서버 오류');
-      return json.data;
+        const res = await fetch(gasUrl, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ token: apiToken, action, payload }), signal: ctrl.signal
+        });
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch { throw new Error('GAS 응답이 JSON이 아닙니다. 배포 권한과 /exec URL을 확인해 주세요.'); }
+        if (!json.ok) throw new Error(json.error || '서버 오류');
+        return json.data;
+      } catch (err) {
+        if (err.name === 'AbortError') throw new Error('요청 시간이 초과되었습니다(30초). 다시 시도하거나 직접 입력해 주세요.');
+        throw err;
+      } finally { clearTimeout(timer); }
     }
-
     async function fetchSheetStatus() {
-      if (!state.api.gasUrl || !state.api.apiToken) {
-        setSheetBadge('unrecorded', '설정 > 시트연동에서 GAS URL을 등록하세요.');
-        return;
-      }
+      if (!state.api.gasUrl || !state.api.apiToken) { setSheetBadge('unrecorded', '설정 > 시트·AI연동에서 GAS URL을 등록하세요.'); return; }
       setActionLoading(true);
       try {
         const data = await callGas('get_day_status', { date: state.date });
         if (data.status === 'recorded' && data.values) {
           const v = data.values;
           setSheetBadge('recorded', `시트 ${data.row}행: ${Math.round(v.kcal)}kcal (탄${v.carbs}/단${v.protein}/지${v.fat})`);
-        } else if (data.status === 'no_record') {
-          setSheetBadge('no_record', `시트 ${data.row}행: 공란 처리됨 (평균 제외)`);
-        } else {
-          setSheetBadge('unrecorded', '시트에 아직 기록되지 않은 날짜입니다.');
-        }
-      } catch (err) {
-        setSheetBadge('error', err.message);
-      } finally {
-        setActionLoading(false);
-      }
+        } else if (data.status === 'no_record') setSheetBadge('no_record', `시트 ${data.row}행: 공란 처리됨 (평균 제외)`);
+        else setSheetBadge('unrecorded', '시트에 아직 기록되지 않은 날짜입니다.');
+      } catch (err) { setSheetBadge('error', err.message); }
+      finally { setActionLoading(false); }
     }
 
-    /* ==================== 음식 추가 / 수정 모달 ==================== */
-
+    /* 음식 추가/수정 모달 */
+    function resetAiModalStates() {
+      state.foodPhotoBase64 = ''; state.labelPhotoBase64 = ''; state.labelBaseItem = null;
+      ['foodCamInput','foodGalInput','foodHintInput','labelCamInput','labelGalInput','labelHintInput','aiTextInput'].forEach((id) => $(id).value = '');
+      ['foodPreviewWrap','foodAiError','foodReviewWrap','labelPreviewWrap','labelAiError','labelResultWrap','textAiError','textReviewWrap'].forEach((id) => $(id).style.display = 'none');
+      $('foodReviewList').innerHTML = ''; $('textReviewList').innerHTML = '';
+      $('btnAnalyzeFoodPhoto').disabled = true; $('btnAnalyzeLabelPhoto').disabled = true;
+      $('labelRatioInput').value = '100';
+    }
     function openFoodModal(mealKey, editItem = null) {
       state.modalMealType = editItem ? editItem.mealType : mealKey;
       state.editingItemId = editItem ? editItem.id : null;
       state.selectedPresetId = null;
-
-      updateMealPills();
-
+      updateMealPills(); resetAiModalStates();
       if (editItem) {
         $('foodModalTitle').textContent = '음식 기록 수정';
-        $('inputMethodTabs').style.display = 'none';
-        switchInputTab('manual');
-        $('mName').value = editItem.name;
-        $('mKcal').value = Math.round(editItem.kcal);
-        $('mCarbs').value = round1(editItem.carbs);
-        $('mProtein').value = round1(editItem.protein);
-        $('mFat').value = round1(editItem.fat);
-        $('btnDeleteFood').style.display = 'block';
-        $('btnSubmitManual').textContent = '수정 저장';
+        $('inputMethodTabs').style.display = 'none'; $('textSubTabs').style.display = 'none';
+        switchInputTab('text'); switchTextSubTab('manual');
+        $('mName').value = editItem.name; $('mKcal').value = Math.round(editItem.kcal);
+        $('mCarbs').value = round1(editItem.carbs); $('mProtein').value = round1(editItem.protein); $('mFat').value = round1(editItem.fat);
+        $('btnDeleteFood').style.display = 'block'; $('btnSubmitManual').textContent = '수정 저장';
       } else {
         $('foodModalTitle').textContent = '음식 추가';
-        $('inputMethodTabs').style.display = 'flex';
-        $('manualForm').reset();
-        $('btnDeleteFood').style.display = 'none';
-        $('btnSubmitManual').textContent = '저장하기';
-        $('presetSearch').value = '';
-        $('presetSelectedBox').style.display = 'none';
-        switchInputTab('preset');
-        renderPresetPicker();
+        $('inputMethodTabs').style.display = 'flex'; $('textSubTabs').style.display = 'flex';
+        $('manualForm').reset(); $('btnDeleteFood').style.display = 'none'; $('btnSubmitManual').textContent = '저장하기';
+        $('presetSearch').value = ''; $('presetSelectedBox').style.display = 'none';
+        switchInputTab('preset'); switchTextSubTab('ai_text'); renderPresetPicker();
       }
-
       $('foodModal').classList.add('open');
     }
-
     function updateMealPills() {
-      document.querySelectorAll('#mealTypePills .pill-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.meal === state.modalMealType);
-      });
+      document.querySelectorAll('#mealTypePills .pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.meal === state.modalMealType));
     }
-
     function switchInputTab(tab) {
-      document.querySelectorAll('#inputMethodTabs .seg-tab').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.inputTab === tab);
-      });
+      document.querySelectorAll('#inputMethodTabs .seg-tab').forEach((b) => b.classList.toggle('active', b.dataset.inputTab === tab));
       $('panePreset').style.display = tab === 'preset' ? 'block' : 'none';
-      $('manualForm').style.display = tab === 'manual' ? 'flex' : 'none';
+      $('paneFoodPhoto').style.display = tab === 'food_photo' ? 'block' : 'none';
+      $('paneLabelPhoto').style.display = tab === 'label_photo' ? 'block' : 'none';
+      $('paneText').style.display = tab === 'text' ? 'block' : 'none';
+    }
+    function switchTextSubTab(sub) {
+      document.querySelectorAll('#textSubTabs .seg-tab').forEach((b) => b.classList.toggle('active', b.dataset.textSub === sub));
+      $('subPaneAiText').style.display = sub === 'ai_text' ? 'block' : 'none';
+      $('manualForm').style.display = sub === 'manual' ? 'flex' : 'none';
+    }
+    function showAiError(boxId, message) {
+      const el = $(boxId);
+      el.innerHTML = `<div style="font-weight:700;margin-bottom:6px;">⚠️ ${escapeHtml(message)}</div>
+        <button type="button" class="btn-outline btn-sm" data-fallback-manual="1">숫자 직접 입력으로 전환</button>`;
+      el.style.display = 'block';
+    }
+    function renderAiReviewList(containerId, items) {
+      $(containerId).innerHTML = items.map((it, i) => `
+        <div class="ai-review-card" data-rev-idx="${i}">
+          <div class="ai-review-head">
+            <input type="checkbox" class="rev-check" checked />
+            <input type="text" class="rev-name" value="${escapeHtml(it.name)}" style="padding:7px 9px;font-size:14px;font-weight:700;" />
+          </div>
+          ${it.note ? `<div class="ai-note">💡 ${escapeHtml(it.note)}</div>` : ''}
+          <div class="grid-4">
+            <div><label>kcal</label><input type="number" step="1" min="0" class="mini-input rev-kcal" value="${Math.round(it.kcal)}" /></div>
+            <div><label>탄(g)</label><input type="number" step="0.1" min="0" class="mini-input rev-carbs" value="${round1(it.carbs)}" /></div>
+            <div><label>단(g)</label><input type="number" step="0.1" min="0" class="mini-input rev-protein" value="${round1(it.protein)}" /></div>
+            <div><label>지(g)</label><input type="number" step="0.1" min="0" class="mini-input rev-fat" value="${round1(it.fat)}" /></div>
+          </div>
+        </div>`).join('');
+    }
+    function saveCheckedReviewItems(containerId, inputMethod) {
+      const toAdd = [];
+      document.querySelectorAll(`#${containerId} .ai-review-card`).forEach((card) => {
+        if (!card.querySelector('.rev-check').checked) return;
+        const name = card.querySelector('.rev-name').value.trim();
+        if (!name) return;
+        toAdd.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+          mealType: state.modalMealType, name,
+          kcal: Math.max(0, Math.round(Number(card.querySelector('.rev-kcal').value) || 0)),
+          carbs: Math.max(0, round1(Number(card.querySelector('.rev-carbs').value) || 0)),
+          protein: Math.max(0, round1(Number(card.querySelector('.rev-protein').value) || 0)),
+          fat: Math.max(0, round1(Number(card.querySelector('.rev-fat').value) || 0)),
+          inputMethod, createdAt: new Date().toISOString()
+        });
+      });
+      if (!toAdd.length) { alert('저장할 항목을 1개 이상 체크해 주세요.'); return; }
+      ensureDayLog(state.date).items.push(...toAdd);
+      saveJson(STORAGE_KEYS.LOGS, state.logs);
+      $('foodModal').classList.remove('open');
+      renderAll(); showToast(`${toAdd.length}건 저장 완료`);
+    }
+    function applyLabelRatio(ratioPct) {
+      if (!state.labelBaseItem) return;
+      const ratio = Math.max(1, Number(ratioPct) || 100) / 100;
+      const b = state.labelBaseItem;
+      $('lblName').value = b.name + (ratio === 1 ? '' : ` (${Math.round(ratio * 100)}%)`);
+      $('lblKcal').value = Math.round(b.kcal * ratio);
+      $('lblCarbs').value = round1(b.carbs * ratio);
+      $('lblProtein').value = round1(b.protein * ratio);
+      $('lblFat').value = round1(b.fat * ratio);
     }
 
+    /* 프리셋 피커 */
     function renderPresetPicker() {
       const q = $('presetSearch').value.trim().toLowerCase();
-      const filtered = state.presets.filter((p) =>
-        p.name.toLowerCase().includes(q) || (p.unitLabel || '').toLowerCase().includes(q)
-      );
-
-      if (filtered.length === 0) {
-        $('presetPickerList').innerHTML = '<div style="padding:14px;font-size:13px;color:var(--muted);text-align:center;">일치하는 프리셋이 없습니다. [설정 > 프리셋]에서 추가할 수 있습니다.</div>';
+      const list = state.presets.filter((p) => p.name.toLowerCase().includes(q) || (p.unitLabel || '').toLowerCase().includes(q));
+      if (!list.length) {
+        $('presetPickerList').innerHTML = '<div style="padding:14px;font-size:13px;color:var(--muted);text-align:center;">일치하는 프리셋이 없습니다. [설정 > 프리셋]에서 추가하세요.</div>';
         return;
       }
-
-      $('presetPickerList').innerHTML = filtered.map((p) => `
+      $('presetPickerList').innerHTML = list.map((p) => `
         <div class="preset-row ${p.id === state.selectedPresetId ? 'selected' : ''}" data-pick-preset="${p.id}">
           <div>
             <div style="font-size:14px;font-weight:700;">${escapeHtml(p.name)} <span style="font-size:12px;color:var(--muted);font-weight:500;">${escapeHtml(p.unitLabel)}</span></div>
             <div style="font-size:12px;color:var(--muted);">탄 ${round1(p.carbs)}g · 단 ${round1(p.protein)}g · 지 ${round1(p.fat)}g</div>
           </div>
           <strong style="font-size:13.5px;">${Math.round(p.kcal)} kcal</strong>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
-
     function updatePresetCalcPreview() {
       const p = state.presets.find((x) => x.id === state.selectedPresetId);
-      if (!p) {
-        $('presetSelectedBox').style.display = 'none';
-        return;
-      }
+      if (!p) { $('presetSelectedBox').style.display = 'none'; return; }
       const mult = Math.max(0.1, Number($('presetMultInput').value) || 1);
       $('selPresetName').textContent = p.name;
       $('selPresetUnit').textContent = `기준: ${p.unitLabel || '1회'} × ${mult}`;
-      $('selPresetCalc').textContent =
-        `${Math.round(p.kcal * mult)} kcal · 탄 ${round1(p.carbs * mult)}g · 단 ${round1(p.protein * mult)}g · 지 ${round1(p.fat * mult)}g`;
+      $('selPresetCalc').textContent = `${Math.round(p.kcal*mult)} kcal · 탄 ${round1(p.carbs*mult)}g · 단 ${round1(p.protein*mult)}g · 지 ${round1(p.fat*mult)}g`;
       $('presetSelectedBox').style.display = 'block';
     }
 
-    /* ==================== 설정 모달 (모드 / 프리셋 / 시트연동) ==================== */
-
+    /* 설정 모달 */
     function openSettingsModal(tab = 'modes') {
       $('setWeight').value = state.settings.weightKg;
       $('setProteinCoeff').value = state.settings.proteinPerKg;
       $('setFatCoeff').value = state.settings.fatPerKg;
       $('chkRecalcAllModes').checked = false;
-
       $('gasUrl').value = state.api.gasUrl || '';
       $('apiToken').value = state.api.apiToken || '';
       $('apiTestResult').textContent = '';
-
       $('modeEditorBox').style.display = 'none';
       $('presetEditorBox').style.display = 'none';
       $('importBox').style.display = 'none';
-
-      renderModesManageList();
-      renderPresetsManageList();
-      switchSettingsTab(tab);
-      $('settingsModal').classList.add('open');
+      renderModesManageList(); renderPresetsManageList();
+      switchSettingsTab(tab); $('settingsModal').classList.add('open');
     }
-
     function switchSettingsTab(tab) {
-      document.querySelectorAll('#settingsTabs .seg-tab').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.setTab === tab);
-      });
+      document.querySelectorAll('#settingsTabs .seg-tab').forEach((b) => b.classList.toggle('active', b.dataset.setTab === tab));
       $('setPaneModes').style.display = tab === 'modes' ? 'block' : 'none';
       $('setPanePresets').style.display = tab === 'presets' ? 'block' : 'none';
       $('setPaneApi').style.display = tab === 'api' ? 'block' : 'none';
     }
-
     function renderModesManageList() {
       $('modesManageList').innerHTML = state.settings.modes.map((m) => `
         <div class="manage-card">
@@ -1356,532 +850,375 @@
             <div>
               <strong style="font-size:14.5px;">${escapeHtml(m.name)}</strong>
               <span style="font-size:13px;font-weight:700;color:var(--primary);margin-left:6px;">${Math.round(m.targetKcal).toLocaleString()} kcal</span>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px;">
-                탄 ${round1(m.carbsG)}g · 단 ${round1(m.proteinG)}g · 지 ${round1(m.fatG)}g
-              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">탄 ${round1(m.carbsG)}g · 단 ${round1(m.proteinG)}g · 지 ${round1(m.fatG)}g</div>
             </div>
             <div class="row" style="gap:5px;">
               <button type="button" class="btn-outline btn-sm" data-edit-mode="${m.id}">수정</button>
               ${state.settings.modes.length > 1 ? `<button type="button" class="btn-danger btn-sm" data-del-mode="${m.id}">삭제</button>` : ''}
             </div>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
-
     function openModeEditor(mode = null) {
       state.editingModeId = mode ? mode.id : null;
       $('modeEditorTitle').textContent = mode ? `모드 수정: ${mode.name}` : '새 모드 추가';
       $('edModeName').value = mode ? mode.name : '';
       $('edModeKcal').value = mode ? Math.round(mode.targetKcal) : 2600;
       if (mode) {
-        $('edModeCarbs').value = round1(mode.carbsG);
-        $('edModeProtein').value = round1(mode.proteinG);
-        $('edModeFat').value = round1(mode.fatG);
+        $('edModeCarbs').value = round1(mode.carbsG); $('edModeProtein').value = round1(mode.proteinG); $('edModeFat').value = round1(mode.fatG);
         $('modeWarnBanner').style.display = 'none';
-      } else {
-        applyAutoCalcToModeEditor();
-      }
+      } else applyAutoCalcToModeEditor();
       $('modeEditorBox').style.display = 'block';
     }
-
     function applyAutoCalcToModeEditor() {
-      const kcal = Number($('edModeKcal').value) || 0;
-      const calc = calcMacrosByWeight(
-        kcal,
-        state.settings.weightKg,
-        state.settings.proteinPerKg,
-        state.settings.fatPerKg
-      );
-      $('edModeCarbs').value = calc.carbsG;
-      $('edModeProtein').value = calc.proteinG;
-      $('edModeFat').value = calc.fatG;
+      const calc = calcMacrosByWeight(Number($('edModeKcal').value) || 0, state.settings.weightKg, state.settings.proteinPerKg, state.settings.fatPerKg);
+      $('edModeCarbs').value = calc.carbsG; $('edModeProtein').value = calc.proteinG; $('edModeFat').value = calc.fatG;
       $('modeWarnBanner').style.display = calc.overflow ? 'block' : 'none';
     }
-
     function renderPresetsManageList() {
-      if (state.presets.length === 0) {
-        $('presetsManageList').innerHTML = '<div style="font-size:13px;color:var(--muted);padding:12px 0;">등록된 프리셋이 없습니다.</div>';
-        return;
-      }
+      if (!state.presets.length) { $('presetsManageList').innerHTML = '<div style="font-size:13px;color:var(--muted);padding:12px 0;">등록된 프리셋이 없습니다.</div>'; return; }
       $('presetsManageList').innerHTML = state.presets.map((p) => `
         <div class="manage-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
-              <strong style="font-size:14px;">${escapeHtml(p.name)}</strong>
-              <span style="font-size:12px;color:var(--muted);">${escapeHtml(p.unitLabel)}</span>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px;">
-                ${Math.round(p.kcal)} kcal · 탄 ${round1(p.carbs)}g · 단 ${round1(p.protein)}g · 지 ${round1(p.fat)}g
-              </div>
+              <strong style="font-size:14px;">${escapeHtml(p.name)}</strong> <span style="font-size:12px;color:var(--muted);">${escapeHtml(p.unitLabel)}</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">${Math.round(p.kcal)} kcal · 탄 ${round1(p.carbs)}g · 단 ${round1(p.protein)}g · 지 ${round1(p.fat)}g</div>
             </div>
             <div class="row" style="gap:5px;">
               <button type="button" class="btn-outline btn-sm" data-edit-preset="${p.id}">수정</button>
               <button type="button" class="btn-danger btn-sm" data-del-preset="${p.id}">삭제</button>
             </div>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
-
-    function openPresetEditor(preset = null) {
-      state.editingPresetId = preset ? preset.id : null;
-      $('presetEditorTitle').textContent = preset ? '프리셋 수정' : '새 프리셋 추가';
-      $('edPreName').value = preset ? preset.name : '';
-      $('edPreUnit').value = preset ? preset.unitLabel : '1개';
-      $('edPreKcal').value = preset ? Math.round(preset.kcal) : '';
-      $('edPreCarbs').value = preset ? round1(preset.carbs) : '';
-      $('edPreProtein').value = preset ? round1(preset.protein) : '';
-      $('edPreFat').value = preset ? round1(preset.fat) : '';
+    function openPresetEditor(p = null) {
+      state.editingPresetId = p ? p.id : null;
+      $('presetEditorTitle').textContent = p ? '프리셋 수정' : '새 프리셋 추가';
+      $('edPreName').value = p ? p.name : ''; $('edPreUnit').value = p ? p.unitLabel : '1개';
+      $('edPreKcal').value = p ? Math.round(p.kcal) : ''; $('edPreCarbs').value = p ? round1(p.carbs) : '';
+      $('edPreProtein').value = p ? round1(p.protein) : ''; $('edPreFat').value = p ? round1(p.fat) : '';
       $('presetEditorBox').style.display = 'block';
     }
 
-    /* ==================== 이벤트 바인딩 ==================== */
+    /* 이벤트 바인딩 */
+    document.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => $(b.dataset.closeModal).classList.remove('open')));
+    document.querySelectorAll('.modal-backdrop').forEach((bg) => bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); }));
+    $('foodModal').addEventListener('click', (e) => { if (e.target.closest('[data-fallback-manual]')) { switchInputTab('text'); switchTextSubTab('manual'); } });
 
-    // 모달 닫기
-    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-      btn.addEventListener('click', () => $(btn.dataset.closeModal).classList.remove('open'));
-    });
-    document.querySelectorAll('.modal-backdrop').forEach((bg) => {
-      bg.addEventListener('click', (e) => {
-        if (e.target === bg) bg.classList.remove('open');
-      });
-    });
-
-    // 날짜 이동
-    $('dateInput').addEventListener('change', (e) => {
-      if (!e.target.value) return;
-      state.date = e.target.value;
-      renderAll();
-      fetchSheetStatus();
-    });
-    $('btnPrevDay').addEventListener('click', () => {
-      state.date = shiftDate(state.date, -1);
-      renderAll();
-      fetchSheetStatus();
-    });
-    $('btnNextDay').addEventListener('click', () => {
-      state.date = shiftDate(state.date, 1);
-      renderAll();
-      fetchSheetStatus();
-    });
+    $('dateInput').addEventListener('change', (e) => { if (!e.target.value) return; state.date = e.target.value; renderAll(); fetchSheetStatus(); });
+    $('btnPrevDay').addEventListener('click', () => { state.date = shiftDate(state.date, -1); renderAll(); fetchSheetStatus(); });
+    $('btnNextDay').addEventListener('click', () => { state.date = shiftDate(state.date, 1); renderAll(); fetchSheetStatus(); });
     $('btnRefreshSheet').addEventListener('click', fetchSheetStatus);
 
-    // 모드 칩 전환 (저장된 모드 목표값 그대로 불러오기)
     $('modeChips').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-select-mode]');
-      if (!btn) return;
-      const modeId = btn.dataset.selectMode;
-      state.settings.activeModeId = modeId;
-      saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-
-      const day = ensureDayLog(state.date);
-      day.modeId = modeId;
-      saveJson(STORAGE_KEYS.LOGS, state.logs);
-
+      const btn = e.target.closest('[data-select-mode]'); if (!btn) return;
+      const id = btn.dataset.selectMode;
+      state.settings.activeModeId = id; saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+      ensureDayLog(state.date).modeId = id; saveJson(STORAGE_KEYS.LOGS, state.logs);
       renderAll();
       const mode = getActiveModeForDay(state.date);
       showToast(`'${mode.name}' 모드 적용 (${Math.round(mode.targetKcal)} kcal)`);
     });
-
     $('btnQuickModeEdit').addEventListener('click', () => openSettingsModal('modes'));
     $('btnOpenSettings').addEventListener('click', () => openSettingsModal('modes'));
 
-    // 끼니 섹션 [+ 추가] 및 항목 탭 [수정]
     $('mealSections').addEventListener('click', (e) => {
       const addBtn = e.target.closest('[data-add-meal]');
-      if (addBtn) {
-        openFoodModal(addBtn.dataset.addMeal, null);
-        return;
-      }
+      if (addBtn) { openFoodModal(addBtn.dataset.addMeal, null); return; }
       const itemEl = e.target.closest('[data-edit-item]');
       if (itemEl) {
-        const day = ensureDayLog(state.date);
-        const found = day.items.find((it) => it.id === itemEl.dataset.editItem);
+        const found = ensureDayLog(state.date).items.find((it) => it.id === itemEl.dataset.editItem);
         if (found) openFoodModal(found.mealType, found);
       }
     });
 
-    // 음식 모달 내부 이벤트
-    $('mealTypePills').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-meal]');
-      if (!btn) return;
-      state.modalMealType = btn.dataset.meal;
-      updateMealPills();
-    });
+    $('mealTypePills').addEventListener('click', (e) => { const b = e.target.closest('[data-meal]'); if (b) { state.modalMealType = b.dataset.meal; updateMealPills(); } });
+    $('inputMethodTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-input-tab]'); if (b) switchInputTab(b.dataset.inputTab); });
+    $('textSubTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-text-sub]'); if (b) switchTextSubTab(b.dataset.textSub); });
 
-    $('inputMethodTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-input-tab]');
-      if (!btn) return;
-      switchInputTab(btn.dataset.inputTab);
-    });
-
+    // 프리셋
     $('presetSearch').addEventListener('input', renderPresetPicker);
-
     $('presetPickerList').addEventListener('click', (e) => {
-      const row = e.target.closest('[data-pick-preset]');
-      if (!row) return;
-      state.selectedPresetId = row.dataset.pickPreset;
-      $('presetMultInput').value = '1';
-      document.querySelectorAll('.mult-btn').forEach((b) => b.classList.toggle('active', b.dataset.mult === '1'));
-      renderPresetPicker();
+      const row = e.target.closest('[data-pick-preset]'); if (!row) return;
+      state.selectedPresetId = row.dataset.pickPreset; $('presetMultInput').value = '1';
+      document.querySelectorAll('#panePreset .mult-btn').forEach((b) => b.classList.toggle('active', b.dataset.mult === '1'));
+      renderPresetPicker(); updatePresetCalcPreview();
+    });
+    document.querySelectorAll('#panePreset .mult-btn').forEach((btn) => btn.addEventListener('click', () => {
+      $('presetMultInput').value = btn.dataset.mult;
+      document.querySelectorAll('#panePreset .mult-btn').forEach((b) => b.classList.toggle('active', b === btn));
       updatePresetCalcPreview();
-    });
-
-    document.querySelectorAll('.mult-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        $('presetMultInput').value = btn.dataset.mult;
-        document.querySelectorAll('.mult-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        updatePresetCalcPreview();
-      });
-    });
-
+    }));
     $('presetMultInput').addEventListener('input', () => {
-      document.querySelectorAll('.mult-btn').forEach((b) => b.classList.toggle('active', b.dataset.mult === $('presetMultInput').value));
+      document.querySelectorAll('#panePreset .mult-btn').forEach((b) => b.classList.toggle('active', b.dataset.mult === $('presetMultInput').value));
       updatePresetCalcPreview();
     });
-
     $('btnAddPresetItem').addEventListener('click', () => {
-      const p = state.presets.find((x) => x.id === state.selectedPresetId);
-      if (!p) return;
+      const p = state.presets.find((x) => x.id === state.selectedPresetId); if (!p) return;
       const mult = Math.max(0.1, Number($('presetMultInput').value) || 1);
-      const day = ensureDayLog(state.date);
-      day.items.push({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        mealType: state.modalMealType,
+      ensureDayLog(state.date).items.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`, mealType: state.modalMealType,
         name: mult === 1 ? p.name : `${p.name} (${mult}x)`,
-        kcal: Math.round(p.kcal * mult),
-        carbs: round1(p.carbs * mult),
-        protein: round1(p.protein * mult),
-        fat: round1(p.fat * mult),
-        inputMethod: 'preset',
-        createdAt: new Date().toISOString()
+        kcal: Math.round(p.kcal*mult), carbs: round1(p.carbs*mult), protein: round1(p.protein*mult), fat: round1(p.fat*mult),
+        inputMethod: 'preset', createdAt: new Date().toISOString()
       });
-      saveJson(STORAGE_KEYS.LOGS, state.logs);
-      $('foodModal').classList.remove('open');
-      renderAll();
-      showToast(`${p.name} 추가됨`);
+      saveJson(STORAGE_KEYS.LOGS, state.logs); $('foodModal').classList.remove('open');
+      renderAll(); showToast(`${p.name} 추가됨`);
     });
+
+    // 음식 사진 AI
+    $('btnFoodCam').addEventListener('click', () => $('foodCamInput').click());
+    $('btnFoodGal').addEventListener('click', () => $('foodGalInput').click());
+    async function handleFoodFileSelect(file) {
+      if (!file) return;
+      $('foodAiError').style.display = 'none'; $('foodReviewWrap').style.display = 'none';
+      try {
+        const comp = await compressImageFile(file, 1024, 0.75);
+        state.foodPhotoBase64 = comp.base64;
+        $('foodPreviewImg').src = comp.dataUrl;
+        $('foodImgMeta').textContent = `압축 완료: ${comp.width}×${comp.height}px · 약 ${comp.kb}KB`;
+        $('foodPreviewWrap').style.display = 'block'; $('btnAnalyzeFoodPhoto').disabled = false;
+      } catch (err) { showAiError('foodAiError', err.message); }
+    }
+    $('foodCamInput').addEventListener('change', (e) => handleFoodFileSelect(e.target.files[0]));
+    $('foodGalInput').addEventListener('change', (e) => handleFoodFileSelect(e.target.files[0]));
+    $('btnAnalyzeFoodPhoto').addEventListener('click', async () => {
+      if (!state.foodPhotoBase64) return;
+      const btn = $('btnAnalyzeFoodPhoto'); btn.disabled = true; btn.textContent = '⏳ AI가 음식을 분석 중입니다...';
+      $('foodAiError').style.display = 'none'; $('foodReviewWrap').style.display = 'none';
+      try {
+        const data = await callGas('analyze_food', { mode:'food_photo', imageBase64:state.foodPhotoBase64, mimeType:'image/jpeg', text:$('foodHintInput').value.trim() }, 30000);
+        renderAiReviewList('foodReviewList', data.items); $('foodReviewWrap').style.display = 'block';
+        if (data.fallbackUsed) showToast(`보조 모델(${data.model})로 분석 완료`);
+      } catch (err) { showAiError('foodAiError', err.message); }
+      finally { btn.disabled = false; btn.textContent = '✨ AI로 음식 사진 분석하기'; }
+    });
+    $('btnSaveFoodReview').addEventListener('click', () => saveCheckedReviewItems('foodReviewList', 'food_photo'));
+
+    // 성분표 사진 AI
+    $('btnLabelCam').addEventListener('click', () => $('labelCamInput').click());
+    $('btnLabelGal').addEventListener('click', () => $('labelGalInput').click());
+    async function handleLabelFileSelect(file) {
+      if (!file) return;
+      $('labelAiError').style.display = 'none'; $('labelResultWrap').style.display = 'none';
+      try {
+        const comp = await compressImageFile(file, 1024, 0.75);
+        state.labelPhotoBase64 = comp.base64;
+        $('labelPreviewImg').src = comp.dataUrl;
+        $('labelImgMeta').textContent = `압축 완료: ${comp.width}×${comp.height}px · 약 ${comp.kb}KB`;
+        $('labelPreviewWrap').style.display = 'block'; $('btnAnalyzeLabelPhoto').disabled = false;
+      } catch (err) { showAiError('labelAiError', err.message); }
+    }
+    $('labelCamInput').addEventListener('change', (e) => handleLabelFileSelect(e.target.files[0]));
+    $('labelGalInput').addEventListener('change', (e) => handleLabelFileSelect(e.target.files[0]));
+    $('btnAnalyzeLabelPhoto').addEventListener('click', async () => {
+      if (!state.labelPhotoBase64) return;
+      const btn = $('btnAnalyzeLabelPhoto'); btn.disabled = true; btn.textContent = '⏳ 성분표 숫자를 읽는 중입니다...';
+      $('labelAiError').style.display = 'none'; $('labelResultWrap').style.display = 'none';
+      try {
+        const data = await callGas('analyze_food', { mode:'label_photo', imageBase64:state.labelPhotoBase64, mimeType:'image/jpeg', text:$('labelHintInput').value.trim() }, 30000);
+        state.labelBaseItem = data.items[0];
+        $('labelNoteBox').textContent = '💡 추출 기준: ' + (state.labelBaseItem.note || '표기 기준량 100%');
+        $('labelRatioInput').value = '100';
+        document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.toggle('active', b.dataset.ratio === '100'));
+        applyLabelRatio(100); $('labelResultWrap').style.display = 'block';
+        if (data.fallbackUsed) showToast(`보조 모델(${data.model})로 추출 완료`);
+      } catch (err) { showAiError('labelAiError', err.message); }
+      finally { btn.disabled = false; btn.textContent = '✨ AI로 영양성분표 추출하기'; }
+    });
+    document.querySelectorAll('.ratio-btn').forEach((btn) => btn.addEventListener('click', () => {
+      $('labelRatioInput').value = btn.dataset.ratio;
+      document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      applyLabelRatio(btn.dataset.ratio);
+    }));
+    $('labelRatioInput').addEventListener('input', () => {
+      const val = $('labelRatioInput').value;
+      document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.toggle('active', b.dataset.ratio === val));
+      applyLabelRatio(val);
+    });
+    $('btnSaveLabelItem').addEventListener('click', () => {
+      const name = $('lblName').value.trim(); if (!name) { alert('음식명을 입력해 주세요.'); return; }
+      ensureDayLog(state.date).items.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`, mealType: state.modalMealType, name,
+        kcal: Math.max(0, Math.round(Number($('lblKcal').value) || 0)),
+        carbs: Math.max(0, round1(Number($('lblCarbs').value) || 0)),
+        protein: Math.max(0, round1(Number($('lblProtein').value) || 0)),
+        fat: Math.max(0, round1(Number($('lblFat').value) || 0)),
+        inputMethod: 'label_photo', createdAt: new Date().toISOString()
+      });
+      saveJson(STORAGE_KEYS.LOGS, state.logs); $('foodModal').classList.remove('open');
+      renderAll(); showToast(`${name} 저장 완료`);
+    });
+
+    // 텍스트 AI & 직접 입력
+    $('btnAnalyzeText').addEventListener('click', async () => {
+      const text = $('aiTextInput').value.trim(); if (!text) { alert('먹은 음식을 입력해 주세요.'); return; }
+      const btn = $('btnAnalyzeText'); btn.disabled = true; btn.textContent = '⏳ AI가 영양소를 계산 중입니다...';
+      $('textAiError').style.display = 'none'; $('textReviewWrap').style.display = 'none';
+      try {
+        const data = await callGas('analyze_food', { mode:'text', text }, 30000);
+        renderAiReviewList('textReviewList', data.items); $('textReviewWrap').style.display = 'block';
+        if (data.fallbackUsed) showToast(`보조 모델(${data.model})로 분석 완료`);
+      } catch (err) { showAiError('textAiError', err.message); }
+      finally { btn.disabled = false; btn.textContent = '✨ AI로 영양소 계산하기'; }
+    });
+    $('btnSaveTextReview').addEventListener('click', () => saveCheckedReviewItems('textReviewList', 'ai_text'));
 
     $('btnCalcKcalFromMacros').addEventListener('click', () => {
-      const c = Number($('mCarbs').value) || 0;
-      const p = Number($('mProtein').value) || 0;
-      const f = Number($('mFat').value) || 0;
-      $('mKcal').value = Math.round(c * 4 + p * 4 + f * 9);
+      $('mKcal').value = Math.round((Number($('mCarbs').value)||0)*4 + (Number($('mProtein').value)||0)*4 + (Number($('mFat').value)||0)*9);
     });
-
     $('manualForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = $('mName').value.trim();
-      if (!name) return;
-
+      const name = $('mName').value.trim(); if (!name) return;
       const day = ensureDayLog(state.date);
       const itemData = {
-        mealType: state.modalMealType,
-        name,
-        kcal: Math.round(Number($('mKcal').value) || 0),
-        carbs: round1(Number($('mCarbs').value) || 0),
-        protein: round1(Number($('mProtein').value) || 0),
-        fat: round1(Number($('mFat').value) || 0)
+        mealType: state.modalMealType, name,
+        kcal: Math.round(Number($('mKcal').value)||0), carbs: round1(Number($('mCarbs').value)||0),
+        protein: round1(Number($('mProtein').value)||0), fat: round1(Number($('mFat').value)||0)
       };
-
       if (state.editingItemId) {
         const idx = day.items.findIndex((it) => it.id === state.editingItemId);
-        if (idx >= 0) {
-          day.items[idx] = { ...day.items[idx], ...itemData };
-        }
+        if (idx >= 0) day.items[idx] = { ...day.items[idx], ...itemData };
         showToast('항목이 수정되었습니다.');
       } else {
-        day.items.push({
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          ...itemData,
-          inputMethod: 'manual',
-          createdAt: new Date().toISOString()
-        });
+        day.items.push({ id:`${Date.now()}_${Math.random().toString(36).slice(2,6)}`, ...itemData, inputMethod:'manual', createdAt:new Date().toISOString() });
         showToast(`${name} 추가됨`);
       }
-
-      saveJson(STORAGE_KEYS.LOGS, state.logs);
-      $('foodModal').classList.remove('open');
-      renderAll();
+      saveJson(STORAGE_KEYS.LOGS, state.logs); $('foodModal').classList.remove('open'); renderAll();
     });
-
     $('btnDeleteFood').addEventListener('click', () => {
-      if (!state.editingItemId) return;
-      if (!confirm('이 음식 기록을 삭제할까요?')) return;
+      if (!state.editingItemId || !confirm('이 음식 기록을 삭제할까요?')) return;
       const day = ensureDayLog(state.date);
       day.items = day.items.filter((it) => it.id !== state.editingItemId);
-      saveJson(STORAGE_KEYS.LOGS, state.logs);
-      $('foodModal').classList.remove('open');
-      renderAll();
-      showToast('항목을 삭제했습니다.');
+      saveJson(STORAGE_KEYS.LOGS, state.logs); $('foodModal').classList.remove('open');
+      renderAll(); showToast('항목을 삭제했습니다.');
     });
 
-    // 설정 모달 내부 이벤트
-    $('settingsTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-set-tab]');
-      if (!btn) return;
-      switchSettingsTab(btn.dataset.setTab);
-    });
-
+    // 설정 모달
+    $('settingsTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-set-tab]'); if (b) switchSettingsTab(b.dataset.setTab); });
     $('btnSaveBodyCoeffs').addEventListener('click', () => {
-      const w = Number($('setWeight').value);
-      const p = Number($('setProteinCoeff').value);
-      const f = Number($('setFatCoeff').value);
-      if (!isFinite(w) || w <= 0 || !isFinite(p) || p <= 0 || !isFinite(f) || f <= 0) {
-        alert('체중과 계수에 올바른 양수를 입력해 주세요.');
-        return;
-      }
-
-      state.settings.weightKg = round1(w);
-      state.settings.proteinPerKg = round1(p);
-      state.settings.fatPerKg = round1(f);
-
+      const w = Number($('setWeight').value), p = Number($('setProteinCoeff').value), f = Number($('setFatCoeff').value);
+      if (!isFinite(w) || w <= 0 || !isFinite(p) || p <= 0 || !isFinite(f) || f <= 0) { alert('체중과 계수에 올바른 양수를 입력해 주세요.'); return; }
+      state.settings.weightKg = round1(w); state.settings.proteinPerKg = round1(p); state.settings.fatPerKg = round1(f);
       if ($('chkRecalcAllModes').checked) {
         state.settings.modes = state.settings.modes.map((m) => {
-          const calc = calcMacrosByWeight(m.targetKcal, state.settings.weightKg, state.settings.proteinPerKg, state.settings.fatPerKg);
-          return { ...m, carbsG: calc.carbsG, proteinG: calc.proteinG, fatG: calc.fatG };
+          const c = calcMacrosByWeight(m.targetKcal, state.settings.weightKg, state.settings.proteinPerKg, state.settings.fatPerKg);
+          return { ...m, carbsG: c.carbsG, proteinG: c.proteinG, fatG: c.fatG };
         });
       }
-
-      saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-      renderModesManageList();
-      renderAll();
+      saveJson(STORAGE_KEYS.SETTINGS, state.settings); renderModesManageList(); renderAll();
       showToast($('chkRecalcAllModes').checked ? '기준 계수 저장 및 전체 모드 재계산 완료' : '기준 체중·계수가 저장되었습니다.');
     });
-
     $('btnOpenNewMode').addEventListener('click', () => openModeEditor(null));
     $('btnAutoCalcModeMacros').addEventListener('click', applyAutoCalcToModeEditor);
     $('btnCancelModeEdit').addEventListener('click', () => { $('modeEditorBox').style.display = 'none'; });
-
     $('btnSaveModeEdit').addEventListener('click', () => {
-      const name = $('edModeName').value.trim();
-      const targetKcal = Math.round(Number($('edModeKcal').value) || 0);
-      const carbsG = round1(Number($('edModeCarbs').value) || 0);
-      const proteinG = round1(Number($('edModeProtein').value) || 0);
-      const fatG = round1(Number($('edModeFat').value) || 0);
-      if (!name || targetKcal <= 0) {
-        alert('모드 이름과 목표 칼로리를 입력해 주세요.');
-        return;
-      }
-
+      const name = $('edModeName').value.trim(), targetKcal = Math.round(Number($('edModeKcal').value)||0);
+      const carbsG = round1(Number($('edModeCarbs').value)||0), proteinG = round1(Number($('edModeProtein').value)||0), fatG = round1(Number($('edModeFat').value)||0);
+      if (!name || targetKcal <= 0) { alert('모드 이름과 목표 칼로리를 입력해 주세요.'); return; }
       if (state.editingModeId) {
         const idx = state.settings.modes.findIndex((m) => m.id === state.editingModeId);
-        if (idx >= 0) {
-          state.settings.modes[idx] = { id: state.editingModeId, name, targetKcal, carbsG, proteinG, fatG };
-        }
-      } else {
-        state.settings.modes.push({
-          id: `mode_${Date.now()}`,
-          name,
-          targetKcal,
-          carbsG,
-          proteinG,
-          fatG
-        });
-      }
-
-      saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-      $('modeEditorBox').style.display = 'none';
-      renderModesManageList();
-      renderAll();
-      showToast(`'${name}' 모드가 저장되었습니다.`);
+        if (idx >= 0) state.settings.modes[idx] = { id: state.editingModeId, name, targetKcal, carbsG, proteinG, fatG };
+      } else state.settings.modes.push({ id: `mode_${Date.now()}`, name, targetKcal, carbsG, proteinG, fatG });
+      saveJson(STORAGE_KEYS.SETTINGS, state.settings); $('modeEditorBox').style.display = 'none';
+      renderModesManageList(); renderAll(); showToast(`'${name}' 모드가 저장되었습니다.`);
     });
-
     $('modesManageList').addEventListener('click', (e) => {
       const editBtn = e.target.closest('[data-edit-mode]');
-      if (editBtn) {
-        const found = state.settings.modes.find((m) => m.id === editBtn.dataset.editMode);
-        if (found) openModeEditor(found);
-        return;
-      }
+      if (editBtn) { const f = state.settings.modes.find((m) => m.id === editBtn.dataset.editMode); if (f) openModeEditor(f); return; }
       const delBtn = e.target.closest('[data-del-mode]');
-      if (delBtn) {
-        if (state.settings.modes.length <= 1) return;
-        const found = state.settings.modes.find((m) => m.id === delBtn.dataset.delMode);
-        if (!found || !confirm(`'${found.name}' 모드를 삭제할까요?`)) return;
-        state.settings.modes = state.settings.modes.filter((m) => m.id !== found.id);
-        if (state.settings.activeModeId === found.id) {
-          state.settings.activeModeId = state.settings.modes[0].id;
-        }
-        saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-        renderModesManageList();
-        renderAll();
-        showToast('모드를 삭제했습니다.');
+      if (delBtn && state.settings.modes.length > 1) {
+        const f = state.settings.modes.find((m) => m.id === delBtn.dataset.delMode);
+        if (!f || !confirm(`'${f.name}' 모드를 삭제할까요?`)) return;
+        state.settings.modes = state.settings.modes.filter((m) => m.id !== f.id);
+        if (state.settings.activeModeId === f.id) state.settings.activeModeId = state.settings.modes[0].id;
+        saveJson(STORAGE_KEYS.SETTINGS, state.settings); renderModesManageList(); renderAll(); showToast('모드를 삭제했습니다.');
       }
     });
-
-    // 프리셋 관리
     $('btnOpenNewPreset').addEventListener('click', () => openPresetEditor(null));
     $('btnCancelPresetEdit').addEventListener('click', () => { $('presetEditorBox').style.display = 'none'; });
-
     $('btnSavePresetEdit').addEventListener('click', () => {
-      const name = $('edPreName').value.trim();
-      const unitLabel = $('edPreUnit').value.trim() || '1회';
-      const kcal = Math.round(Number($('edPreKcal').value) || 0);
-      const carbs = round1(Number($('edPreCarbs').value) || 0);
-      const protein = round1(Number($('edPreProtein').value) || 0);
-      const fat = round1(Number($('edPreFat').value) || 0);
-      if (!name) {
-        alert('음식명을 입력해 주세요.');
-        return;
-      }
-
+      const name = $('edPreName').value.trim(), unitLabel = $('edPreUnit').value.trim() || '1회';
+      const kcal = Math.round(Number($('edPreKcal').value)||0), carbs = round1(Number($('edPreCarbs').value)||0), protein = round1(Number($('edPreProtein').value)||0), fat = round1(Number($('edPreFat').value)||0);
+      if (!name) { alert('음식명을 입력해 주세요.'); return; }
       if (state.editingPresetId) {
         const idx = state.presets.findIndex((p) => p.id === state.editingPresetId);
-        if (idx >= 0) {
-          state.presets[idx] = { id: state.editingPresetId, name, unitLabel, kcal, carbs, protein, fat };
-        }
-      } else {
-        state.presets.unshift({
-          id: `pre_${Date.now()}`,
-          name,
-          unitLabel,
-          kcal,
-          carbs,
-          protein,
-          fat
-        });
-      }
-
-      saveJson(STORAGE_KEYS.PRESETS, state.presets);
-      $('presetEditorBox').style.display = 'none';
-      renderPresetsManageList();
-      showToast(`프리셋 '${name}' 저장 완료`);
+        if (idx >= 0) state.presets[idx] = { id: state.editingPresetId, name, unitLabel, kcal, carbs, protein, fat };
+      } else state.presets.unshift({ id: `pre_${Date.now()}`, name, unitLabel, kcal, carbs, protein, fat });
+      saveJson(STORAGE_KEYS.PRESETS, state.presets); $('presetEditorBox').style.display = 'none';
+      renderPresetsManageList(); showToast(`프리셋 '${name}' 저장 완료`);
     });
-
     $('presetsManageList').addEventListener('click', (e) => {
       const editBtn = e.target.closest('[data-edit-preset]');
-      if (editBtn) {
-        const found = state.presets.find((p) => p.id === editBtn.dataset.editPreset);
-        if (found) openPresetEditor(found);
-        return;
-      }
+      if (editBtn) { const f = state.presets.find((p) => p.id === editBtn.dataset.editPreset); if (f) openPresetEditor(f); return; }
       const delBtn = e.target.closest('[data-del-preset]');
       if (delBtn) {
-        const found = state.presets.find((p) => p.id === delBtn.dataset.delPreset);
-        if (!found || !confirm(`프리셋 '${found.name}'을 삭제할까요?`)) return;
-        state.presets = state.presets.filter((p) => p.id !== found.id);
-        saveJson(STORAGE_KEYS.PRESETS, state.presets);
-        renderPresetsManageList();
-        showToast('프리셋을 삭제했습니다.');
+        const f = state.presets.find((p) => p.id === delBtn.dataset.delPreset);
+        if (!f || !confirm(`프리셋 '${f.name}'을 삭제할까요?`)) return;
+        state.presets = state.presets.filter((p) => p.id !== f.id);
+        saveJson(STORAGE_KEYS.PRESETS, state.presets); renderPresetsManageList(); showToast('프리셋을 삭제했습니다.');
       }
     });
 
-    // API 연동 저장 & 테스트
     $('btnSaveApi').addEventListener('click', async () => {
-      state.api = {
-        gasUrl: $('gasUrl').value.trim(),
-        apiToken: $('apiToken').value.trim()
-      };
+      state.api = { gasUrl: $('gasUrl').value.trim(), apiToken: $('apiToken').value.trim() };
       saveJson(STORAGE_KEYS.API, state.api);
       $('apiTestResult').textContent = '연결 테스트 중...';
       try {
-        const data = await callGas('ping');
-        $('apiTestResult').textContent = `✅ 연결 성공! '${data.sheetName}' 탭 (날짜 ${data.dateRowCount}건 인식)`;
-        showToast('구글 시트 연결 성공!');
-        await fetchSheetStatus();
-      } catch (err) {
-        $('apiTestResult').textContent = `❌ 연결 실패: ${err.message}`;
-      }
+        const d = await callGas('ping');
+        const fb = Array.isArray(d.geminiFallbackModels) && d.geminiFallbackModels.length ? ` / 보조: ${d.geminiFallbackModels.join(', ')}` : '';
+        const aiText = d.geminiConfigured ? `Gemini AI 준비됨 (${d.geminiModel}${fb})` : 'Gemini 키 미등록 (GAS 스크립트 속성에 GEMINI_API_KEY 추가 필요)';
+        $('apiTestResult').textContent = `✅ 시트 '${d.sheetName}' 연결 성공 · ${aiText}`;
+        showToast('연결 테스트 완료!'); await fetchSheetStatus();
+      } catch (err) { $('apiTestResult').textContent = `❌ 연결 실패: ${err.message}`; }
     });
 
-    // JSON 백업/복원
     $('btnExportBackup').addEventListener('click', async () => {
       const payload = JSON.stringify({ settings: state.settings, presets: state.presets }, null, 2);
-      try {
-        await navigator.clipboard.writeText(payload);
-        showToast('설정·프리셋 백업 JSON이 클립보드에 복사되었습니다.');
-      } catch {
-        $('importBox').style.display = 'flex';
-        $('importJsonArea').value = payload;
-        showToast('아래 칸에서 텍스트를 직접 복사해 주세요.');
-      }
+      try { await navigator.clipboard.writeText(payload); showToast('설정·프리셋 백업 JSON이 클립보드에 복사되었습니다.'); }
+      catch { $('importBox').style.display = 'flex'; $('importJsonArea').value = payload; showToast('아래 칸에서 텍스트를 직접 복사해 주세요.'); }
     });
-
     $('btnToggleImport').addEventListener('click', () => {
       const open = $('importBox').style.display === 'flex';
       $('importBox').style.display = open ? 'none' : 'flex';
       if (!open) $('importJsonArea').value = '';
     });
-
     $('btnApplyImport').addEventListener('click', () => {
       try {
         const parsed = JSON.parse($('importJsonArea').value);
-        if (parsed.settings && Array.isArray(parsed.settings.modes) && parsed.settings.modes.length > 0) {
-          state.settings = parsed.settings;
-          saveJson(STORAGE_KEYS.SETTINGS, state.settings);
-        }
-        if (Array.isArray(parsed.presets)) {
-          state.presets = parsed.presets;
-          saveJson(STORAGE_KEYS.PRESETS, state.presets);
-        }
-        renderModesManageList();
-        renderPresetsManageList();
-        renderAll();
-        $('importBox').style.display = 'none';
-        showToast('백업 데이터를 복원했습니다.');
-      } catch {
-        alert('JSON 형식이 올바르지 않습니다.');
-      }
+        if (parsed.settings && Array.isArray(parsed.settings.modes) && parsed.settings.modes.length) { state.settings = parsed.settings; saveJson(STORAGE_KEYS.SETTINGS, state.settings); }
+        if (Array.isArray(parsed.presets)) { state.presets = parsed.presets; saveJson(STORAGE_KEYS.PRESETS, state.presets); }
+        renderModesManageList(); renderPresetsManageList(); renderAll();
+        $('importBox').style.display = 'none'; showToast('백업 데이터를 복원했습니다.');
+      } catch { alert('JSON 형식이 올바르지 않습니다.'); }
     });
 
-    // 하단 마감 업로드 & 기록 없음
+    // 마감 업로드 & 기록 없음
     $('btnCompleteDay').addEventListener('click', async () => {
       const day = ensureDayLog(state.date);
-      if (day.items.length === 0) {
-        alert("기록된 음식이 없습니다.\n기록하지 않는 날이라면 '기록 없음' 버튼을 눌러주세요.");
-        return;
-      }
-      const totals = calcTotals(day.items);
-      const payload = {
-        date: state.date,
-        kcal: Math.round(totals.kcal),
-        carbs: round1(totals.carbs),
-        protein: round1(totals.protein),
-        fat: round1(totals.fat)
-      };
-
-      const ok = confirm(
-        `[${payload.date}] 하루 섭취 합계를 garmin 시트 '영양' 탭(J~M열)에 업로드할까요?\n\n` +
-        `• 총 칼로리: ${payload.kcal.toLocaleString()} kcal\n` +
-        `• 탄수화물: ${payload.carbs} g\n` +
-        `• 단백질: ${payload.protein} g\n` +
-        `• 지방: ${payload.fat} g`
-      );
-      if (!ok) return;
-
+      if (!day.items.length) { alert("기록된 음식이 없습니다.\n기록하지 않는 날이라면 '기록 없음' 버튼을 눌러주세요."); return; }
+      const t = calcTotals(day.items);
+      const payload = { date: state.date, kcal: Math.round(t.kcal), carbs: round1(t.carbs), protein: round1(t.protein), fat: round1(t.fat) };
+      if (!confirm(`[${payload.date}] 하루 섭취 합계를 garmin 시트 '영양' 탭(J~M열)에 업로드할까요?\n\n• 총 칼로리: ${payload.kcal.toLocaleString()} kcal\n• 탄수화물: ${payload.carbs} g\n• 단백질: ${payload.protein} g\n• 지방: ${payload.fat} g`)) return;
       setActionLoading(true);
       try {
         const res = await callGas('upsert_daily', payload);
         setSheetBadge('recorded', `시트 ${res.row}행 업로드 완료 · ${res.syncedAt}`);
         showToast(`시트 업로드 완료 (${payload.kcal} kcal)`);
-      } catch (err) {
-        alert('업로드 실패: ' + err.message);
-      } finally {
-        setActionLoading(false);
-      }
+      } catch (err) { alert('업로드 실패: ' + err.message); }
+      finally { setActionLoading(false); }
     });
-
     $('btnNoRecord').addEventListener('click', async () => {
-      const ok = confirm(
-        `[${state.date}]을 '기록 없음'으로 처리할까요?\n\n` +
-        `A열에 날짜만 유지하고 J~M열을 완전 공란으로 비워 시트 평균 계산에서 자동 제외됩니다.`
-      );
-      if (!ok) return;
-
+      if (!confirm(`[${state.date}]을 '기록 없음'으로 처리할까요?\n\nA열에 날짜만 유지하고 J~M열을 완전 공란으로 비워 시트 평균 계산에서 자동 제외됩니다.`)) return;
       setActionLoading(true);
       try {
         const res = await callGas('mark_empty', { date: state.date });
         setSheetBadge('no_record', `시트 ${res.row}행 공란 처리 완료 · ${res.syncedAt}`);
         showToast('기록 없음(공란) 처리 완료');
-      } catch (err) {
-        alert('처리 실패: ' + err.message);
-      } finally {
-        setActionLoading(false);
-      }
+      } catch (err) { alert('처리 실패: ' + err.message); }
+      finally { setActionLoading(false); }
     });
 
-    // 앱 초기 실행
     renderAll();
     fetchSheetStatus();
   </script>
