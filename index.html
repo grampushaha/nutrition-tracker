@@ -89,11 +89,28 @@
     .badge-error { color:var(--danger-ink); }
     .sheet-note { font-size:12px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 
-    /* Hero Summary Card */
+    /* Hero Summary Card (Actual Only) & Bottom Virtual Dashboard Card */
     .hero-card {
       background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-xl);
       padding:18px 18px 20px; margin-bottom:18px; box-shadow:var(--shadow-card);
     }
+    .hero-card.is-virtual {
+      margin-top:14px; margin-bottom:12px;
+      background:rgba(255,255,255,0.88);
+      border:1.5px dashed var(--plan-border);
+      box-shadow:none;
+    }
+    .virtual-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+    .virtual-title-wrap { display:inline-flex; align-items:center; gap:6px; min-width:0; }
+    .virtual-title { font-size:13.5px; font-weight:800; color:var(--plan); letter-spacing:-0.01em; }
+    .virtual-mode-tag { flex-shrink:0; padding:4px 10px; border-radius:999px; background:var(--plan-soft); color:var(--plan); font-size:11.5px; font-weight:700; }
+    .virtual-foot {
+      margin-top:14px; padding-top:10px; border-top:1px dashed rgba(59,81,104,0.18);
+      font-size:12px; font-weight:600; color:var(--plan);
+      display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+    }
+    .virtual-foot-note { color:var(--ink-muted); font-weight:500; font-size:11.5px; }
+
     .mode-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:16px; }
     .mode-scroll { display:flex; gap:6px; overflow-x:auto; padding:1px 0; scrollbar-width:none; flex:1; }
     .mode-scroll::-webkit-scrollbar { display:none; }
@@ -120,7 +137,7 @@
     .kcal-right { text-align:right; }
     .kcal-pct { font-size:18px; font-weight:800; letter-spacing:-0.02em; line-height:1.1; }
     .kcal-remain { font-size:12.5px; font-weight:600; color:var(--ink-secondary); margin-top:3px; }
-    .kcal-pct.over, .kcal-remain.over, .macro-pct.over, .macro-rem.over, .plan-stat-over { color:var(--danger-ink); }
+    .kcal-pct.over, .kcal-remain.over, .macro-pct.over, .macro-rem.over { color:var(--danger-ink); }
 
     .progress-track { position:relative; width:100%; height:8px; background:var(--surface-subtle); border-radius:999px; overflow:hidden; }
     .progress-track-sm { height:5px; }
@@ -129,13 +146,13 @@
       transform-origin:left center; transform:scaleX(0); z-index:2;
       transition:transform 280ms var(--ease-out), background-color var(--dur-ui) ease; will-change:transform;
     }
-    .progress-fill-plan { z-index:1; opacity:0.28; }
+    .progress-fill-plan { z-index:1; opacity:0.32; }
     .progress-fill.kcal { background:var(--ink); }
     .progress-fill.carbs { background:var(--carbs); }
     .progress-fill.protein { background:var(--protein); }
     .progress-fill.fat { background:var(--fat); }
     .progress-fill.over { background:var(--danger); }
-    .progress-fill-plan.over { background:var(--danger); opacity:0.32; }
+    .progress-fill-plan.over { background:var(--danger); opacity:0.36; }
 
     .macro-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px; padding-top:16px; border-top:1px solid var(--border); }
     .macro-col { min-width:0; }
@@ -146,32 +163,8 @@
     .macro-vals span { font-size:11.5px; font-weight:500; color:var(--ink-muted); }
     .macro-rem { font-size:11.5px; font-weight:600; color:var(--ink-muted); margin-top:2px; white-space:nowrap; }
 
-    /* Virtual Plan Preview Strip inside Hero Card */
-    .plan-preview-strip {
-      display:none; margin-top:14px; padding:10px 12px; border-radius:12px;
-      background:var(--plan-soft); border:1px dashed var(--plan-border);
-    }
-    .plan-preview-top {
-      display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;
-    }
-    .plan-preview-label {
-      font-size:12px; font-weight:700; color:var(--plan); display:inline-flex; align-items:center; gap:5px;
-    }
-    .plan-preview-label::before {
-      content:""; width:7px; height:7px; border-radius:999px; background:var(--plan); opacity:0.55; flex-shrink:0;
-    }
-    .plan-preview-kcal {
-      font-size:13px; font-weight:800; color:var(--ink);
-    }
-    .plan-preview-macros {
-      font-size:11.5px; font-weight:600; color:var(--ink-secondary); margin-top:3px;
-    }
-
     /* Meal Section Header & Timeline */
-    .section-header-row {
-      display:flex; justify-content:space-between; align-items:center; gap:8px;
-      margin:0 2px 8px 4px; min-height:28px;
-    }
+    .section-header-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 2px 8px 4px; min-height:28px; }
     .section-eyebrow { font-size:12px; font-weight:700; color:var(--ink-muted); letter-spacing:0.01em; margin:0; }
     .btn-section-clear {
       min-height:30px; padding:4px 9px; border-radius:8px; background:transparent;
@@ -182,11 +175,7 @@
 
     .meal-list { display:flex; flex-direction:column; gap:10px; }
     .meal-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:14px 13px; box-shadow:0 1px 2px rgba(16,24,40,0.025); }
-    .meal-card.is-plan {
-      background:rgba(255,255,255,0.72);
-      border:1.5px dashed var(--plan-border);
-      box-shadow:none;
-    }
+    .meal-card.is-plan { background:rgba(255,255,255,0.72); border:1.5px dashed var(--plan-border); box-shadow:none; }
     .meal-header { display:flex; justify-content:space-between; align-items:center; gap:6px; }
     .meal-left { display:flex; align-items:center; gap:9px; min-width:0; flex:1; }
     .meal-icon { width:34px; height:34px; border-radius:10px; background:var(--surface-subtle); color:var(--ink-secondary); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -196,10 +185,7 @@
     .meal-title-wrap { display:flex; flex-direction:column; gap:1px; min-width:0; }
     .meal-title-row { display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; }
     .meal-title { font-size:15px; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; }
-    .plan-chip-tag {
-      font-size:10px; font-weight:700; color:var(--plan); background:var(--plan-soft);
-      padding:1px 5px; border-radius:5px; white-space:nowrap;
-    }
+    .plan-chip-tag { font-size:10px; font-weight:700; color:var(--plan); background:var(--plan-soft); padding:1px 5px; border-radius:5px; white-space:nowrap; }
     .meal-kcal-inline { font-size:12.5px; font-weight:700; color:var(--ink-secondary); white-space:nowrap; }
     .meal-sub { font-size:11.5px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .meal-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }
@@ -228,19 +214,11 @@
     .btn-meal-toggle:active { background:var(--surface-subtle); transform:scale(0.94); }
 
     /* Smooth Collapsible Body */
-    .meal-body-wrap {
-      display:grid; grid-template-rows:1fr; opacity:1;
-      transition:grid-template-rows 220ms var(--ease-out), opacity 180ms ease;
-    }
+    .meal-body-wrap { display:grid; grid-template-rows:1fr; opacity:1; transition:grid-template-rows 220ms var(--ease-out), opacity 180ms ease; }
     .meal-card.is-collapsed .meal-body-wrap { grid-template-rows:0fr; opacity:0; }
     .meal-body-inner { overflow:hidden; }
 
     .meal-items { margin-top:10px; padding-top:4px; border-top:1px solid var(--border); }
-    .plan-inline-summary {
-      display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
-      margin-top:8px; padding:8px 10px; border-radius:9px;
-      background:var(--plan-soft); font-size:12px; font-weight:700; color:var(--plan);
-    }
     .food-item {
       display:flex; justify-content:space-between; align-items:center; gap:8px;
       padding:9px 4px 9px 6px; margin:0 -4px; border-radius:10px; cursor:pointer;
@@ -434,7 +412,7 @@
     <header class="app-header">
       <div class="brand">
         <h1>영양기록</h1>
-        <span class="ver-tag tabular">v1.2.2</span>
+        <span class="ver-tag tabular">v1.2.3</span>
       </div>
       <div class="header-actions">
         <button id="btnRefreshSheet" class="icon-circle-btn" type="button" aria-label="시트 상태 새로고침" title="시트 상태 새로고침">
@@ -464,7 +442,8 @@
       <span id="sheetInfoText" class="sheet-note tabular">시트 상태를 조회 중입니다...</span>
     </div>
 
-    <section class="hero-card" aria-label="오늘 섭취 현황">
+    <!-- 메인 대시보드: 실제 섭취(아침·점심·저녁·간식) 전용 -->
+    <section class="hero-card" aria-label="오늘 실제 섭취 현황">
       <div class="mode-bar">
         <div id="modeChips" class="mode-scroll" role="tablist" aria-label="목표 모드"></div>
         <button id="btnQuickModeEdit" class="mode-edit-link" type="button">편집</button>
@@ -484,8 +463,7 @@
         </div>
       </div>
 
-      <div class="progress-track" role="progressbar" aria-label="칼로리 달성률">
-        <div id="barKcalPlan" class="progress-fill progress-fill-plan kcal"></div>
+      <div class="progress-track" role="progressbar" aria-label="실제 칼로리 달성률">
         <div id="barKcal" class="progress-fill kcal"></div>
       </div>
 
@@ -496,7 +474,6 @@
             <span id="pctCarbs" class="macro-pct tabular">0%</span>
           </div>
           <div class="progress-track progress-track-sm">
-            <div id="barCarbsPlan" class="progress-fill progress-fill-plan carbs"></div>
             <div id="barCarbs" class="progress-fill carbs"></div>
           </div>
           <div id="valCarbs" class="macro-vals tabular">0 <span>/ 0g</span></div>
@@ -508,7 +485,6 @@
             <span id="pctProtein" class="macro-pct tabular">0%</span>
           </div>
           <div class="progress-track progress-track-sm">
-            <div id="barProteinPlan" class="progress-fill progress-fill-plan protein"></div>
             <div id="barProtein" class="progress-fill protein"></div>
           </div>
           <div id="valProtein" class="macro-vals tabular">0 <span>/ 0g</span></div>
@@ -520,20 +496,11 @@
             <span id="pctFat" class="macro-pct tabular">0%</span>
           </div>
           <div class="progress-track progress-track-sm">
-            <div id="barFatPlan" class="progress-fill progress-fill-plan fat"></div>
             <div id="barFat" class="progress-fill fat"></div>
           </div>
           <div id="valFat" class="macro-vals tabular">0 <span>/ 0g</span></div>
           <div id="remFat" class="macro-rem tabular">남음 0g</div>
         </div>
-      </div>
-
-      <div id="planPreviewStrip" class="plan-preview-strip" aria-live="polite">
-        <div class="plan-preview-top">
-          <span class="plan-preview-label">계획 포함 예상</span>
-          <span id="planPreviewKcal" class="plan-preview-kcal tabular"></span>
-        </div>
-        <div id="planPreviewMacros" class="plan-preview-macros tabular"></div>
       </div>
     </section>
 
@@ -545,6 +512,80 @@
       </button>
     </div>
     <main id="mealSections" class="meal-list"></main>
+
+    <!-- 최하단 가상 대시보드: 실제 섭취 + 계획 합산 전용 -->
+    <section id="virtualDashboard" class="hero-card is-virtual" aria-label="계획 포함 예상 섭취 현황" aria-live="polite">
+      <div class="virtual-header">
+        <div class="virtual-title-wrap">
+          <span class="virtual-title">실제 + 계획 예상</span>
+          <span class="plan-chip-tag">가상</span>
+        </div>
+        <span id="vDashModeTag" class="virtual-mode-tag tabular">휴식 2,450</span>
+      </div>
+
+      <div class="kcal-hero-top">
+        <div>
+          <div class="kcal-label">계획 포함 총 칼로리 (가상)</div>
+          <div class="kcal-figure tabular">
+            <span id="vDashKcal" class="kcal-main">0</span>
+            <span id="vDashKcalTarget" class="kcal-target">/ 0 kcal</span>
+          </div>
+        </div>
+        <div class="kcal-right tabular">
+          <div id="vDashKcalPct" class="kcal-pct">0%</div>
+          <div id="vDashKcalRem" class="kcal-remain">남음 0 kcal</div>
+        </div>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-label="계획 포함 칼로리 예상 달성률">
+        <div id="vBarKcalPlan" class="progress-fill progress-fill-plan kcal"></div>
+        <div id="vBarKcalActual" class="progress-fill kcal"></div>
+      </div>
+
+      <div class="macro-grid">
+        <div class="macro-col">
+          <div class="macro-top">
+            <span class="macro-name">탄수화물</span>
+            <span id="vPctCarbs" class="macro-pct tabular">0%</span>
+          </div>
+          <div class="progress-track progress-track-sm">
+            <div id="vBarCarbsPlan" class="progress-fill progress-fill-plan carbs"></div>
+            <div id="vBarCarbsActual" class="progress-fill carbs"></div>
+          </div>
+          <div id="vValCarbs" class="macro-vals tabular">0 <span>/ 0g</span></div>
+          <div id="vRemCarbs" class="macro-rem tabular">남음 0g</div>
+        </div>
+        <div class="macro-col">
+          <div class="macro-top">
+            <span class="macro-name">단백질</span>
+            <span id="vPctProtein" class="macro-pct tabular">0%</span>
+          </div>
+          <div class="progress-track progress-track-sm">
+            <div id="vBarProteinPlan" class="progress-fill progress-fill-plan protein"></div>
+            <div id="vBarProteinActual" class="progress-fill protein"></div>
+          </div>
+          <div id="vValProtein" class="macro-vals tabular">0 <span>/ 0g</span></div>
+          <div id="vRemProtein" class="macro-rem tabular">남음 0g</div>
+        </div>
+        <div class="macro-col">
+          <div class="macro-top">
+            <span class="macro-name">지방</span>
+            <span id="vPctFat" class="macro-pct tabular">0%</span>
+          </div>
+          <div class="progress-track progress-track-sm">
+            <div id="vBarFatPlan" class="progress-fill progress-fill-plan fat"></div>
+            <div id="vBarFatActual" class="progress-fill fat"></div>
+          </div>
+          <div id="vValFat" class="macro-vals tabular">0 <span>/ 0g</span></div>
+          <div id="vRemFat" class="macro-rem tabular">남음 0g</div>
+        </div>
+      </div>
+
+      <div class="virtual-foot tabular">
+        <span id="vDashBreakdown">실제 0 + 계획 0 kcal</span>
+        <span class="virtual-foot-note">시트 업로드 제외</span>
+      </div>
+    </section>
   </div>
 
   <div class="bottom-bar">
@@ -576,7 +617,7 @@
         <button type="button" class="pill-btn" data-meal="plan">계획</button>
       </div>
       <div id="planModalNote" class="plan-modal-note">
-        가상 시뮬레이션용 항목입니다. 실제 섭취 합계 및 시트 업로드에서 제외되며, 목표 비교 예상치에만 반영됩니다.
+        가상 시뮬레이션용 항목입니다. 상단 실제 대시보드와 시트 업로드에서 제외되며, 최하단 가상 대시보드에만 반영됩니다.
       </div>
 
       <div id="inputMethodTabs" class="seg-tabs">
@@ -1004,6 +1045,7 @@
       renderModeChips();
       renderDashboard();
       renderMealSections();
+      renderVirtualDashboard();
     }
     function renderModeChips() {
       const active = getActiveModeForDay(state.date);
@@ -1012,28 +1054,15 @@
           <span>${escapeHtml(m.name)}</span><span class="chip-kcal">${Math.round(m.targetKcal).toLocaleString()}</span>
         </button>`).join('');
     }
+    /* 상단 메인 대시보드: 실제 섭취(아침·점심·저녁·간식)만 반영 */
     function renderDashboard() {
       const mode = getActiveModeForDay(state.date);
-      const allItems = ensureDayLog(state.date).items;
-      const actualItems = allItems.filter((it) => it.mealType !== 'plan');
-      const planItems = allItems.filter((it) => it.mealType === 'plan');
-      const hasPlan = planItems.length > 0;
-
+      const actualItems = ensureDayLog(state.date).items.filter((it) => it.mealType !== 'plan');
       const totals = calcTotals(actualItems);
-      const planTotals = calcTotals(planItems);
-      const proj = {
-        kcal: totals.kcal + planTotals.kcal,
-        carbs: totals.carbs + planTotals.carbs,
-        protein: totals.protein + planTotals.protein,
-        fat: totals.fat + planTotals.fat
-      };
 
       const kNow = Math.round(totals.kcal), kTgt = Math.round(mode.targetKcal || 0);
       const kPct = kTgt > 0 ? round1((kNow / kTgt) * 100) : 0;
       const kOver = kNow > kTgt && kTgt > 0, kDiff = Math.abs(kTgt - kNow);
-      const kProj = Math.round(proj.kcal);
-      const kProjPct = kTgt > 0 ? round1((kProj / kTgt) * 100) : 0;
-      const kProjOver = kProj > kTgt && kTgt > 0, kProjDiff = Math.abs(kTgt - kProj);
 
       $('dashKcal').textContent = kNow.toLocaleString();
       $('dashKcalTarget').textContent = `/ ${kTgt.toLocaleString()} kcal`;
@@ -1041,56 +1070,92 @@
       $('dashKcalPct').className = 'kcal-pct' + (kOver ? ' over' : '');
       $('barKcal').style.transform = `scaleX(${Math.min(1, kPct / 100)})`;
       $('barKcal').className = 'progress-fill kcal' + (kOver ? ' over' : '');
-      $('barKcalPlan').style.transform = `scaleX(${hasPlan ? Math.min(1, kProjPct / 100) : 0})`;
-      $('barKcalPlan').className = 'progress-fill progress-fill-plan kcal' + (kProjOver ? ' over' : '');
       $('dashKcalRem').textContent = kOver ? `초과 +${kDiff.toLocaleString()} kcal` : `남음 ${kDiff.toLocaleString()} kcal`;
       $('dashKcalRem').className = 'kcal-remain' + (kOver ? ' over' : '');
 
-      updateMacroCard('Carbs', totals.carbs, proj.carbs, mode.carbsG, 'carbs', hasPlan);
-      updateMacroCard('Protein', totals.protein, proj.protein, mode.proteinG, 'protein', hasPlan);
-      updateMacroCard('Fat', totals.fat, proj.fat, mode.fatG, 'fat', hasPlan);
-
-      const strip = $('planPreviewStrip');
-      if (!hasPlan) {
-        strip.style.display = 'none';
-      } else {
-        const diffTxt = kProjOver
-          ? `<span class="plan-stat-over">초과 +${kProjDiff.toLocaleString()} kcal</span>`
-          : `남음 ${kProjDiff.toLocaleString()} kcal`;
-        $('planPreviewKcal').innerHTML = `${kProj.toLocaleString()} kcal (${kProjPct}%) · ${diffTxt}`;
-        const fmtM = (label, val, tgt) => {
-          const v = round1(val), t = round1(tgt);
-          const overCls = (t > 0 && v > t) ? ' class="plan-stat-over"' : '';
-          return `<span${overCls}>${label} ${v}/${t}g</span>`;
-        };
-        $('planPreviewMacros').innerHTML = [
-          fmtM('탄', proj.carbs, mode.carbsG),
-          fmtM('단', proj.protein, mode.proteinG),
-          fmtM('지', proj.fat, mode.fatG)
-        ].join(' · ');
-        strip.style.display = 'block';
-      }
+      updateMacroCard('Carbs', totals.carbs, mode.carbsG, 'carbs');
+      updateMacroCard('Protein', totals.protein, mode.proteinG, 'protein');
+      updateMacroCard('Fat', totals.fat, mode.fatG, 'fat');
     }
-    function updateMacroCard(key, nowRaw, projRaw, tgtRaw, cls, hasPlan) {
-      const now = round1(nowRaw), proj = round1(projRaw), tgt = round1(tgtRaw);
+    function updateMacroCard(key, nowRaw, tgtRaw, cls) {
+      const now = round1(nowRaw), tgt = round1(tgtRaw);
       const pct = tgt > 0 ? round1((now / tgt) * 100) : 0;
-      const projPct = tgt > 0 ? round1((proj / tgt) * 100) : 0;
       const over = now > tgt && tgt > 0, diff = round1(Math.abs(tgt - now));
-      const projOver = proj > tgt && tgt > 0;
       $(`pct${key}`).textContent = `${pct}%`;
       $(`pct${key}`).className = 'macro-pct tabular' + (over ? ' over' : '');
       $(`bar${key}`).style.transform = `scaleX(${Math.min(1, pct / 100)})`;
       $(`bar${key}`).className = `progress-fill ${cls}` + (over ? ' over' : '');
-      $(`bar${key}Plan`).style.transform = `scaleX(${hasPlan ? Math.min(1, projPct / 100) : 0})`;
-      $(`bar${key}Plan`).className = `progress-fill progress-fill-plan ${cls}` + (projOver ? ' over' : '');
       $(`val${key}`).innerHTML = `${now} <span>/ ${tgt}g</span>`;
       $(`rem${key}`).textContent = over ? `초과 +${diff}g` : `남음 ${diff}g`;
       $(`rem${key}`).className = 'macro-rem tabular' + (over ? ' over' : '');
     }
+    /* 최하단 가상 대시보드: 실제 섭취 + 계획 합산 전용 */
+    function renderVirtualDashboard() {
+      const mode = getActiveModeForDay(state.date);
+      const allItems = ensureDayLog(state.date).items;
+      const actualItems = allItems.filter((it) => it.mealType !== 'plan');
+      const planItems = allItems.filter((it) => it.mealType === 'plan');
+      const hasPlan = planItems.length > 0;
+
+      const actual = calcTotals(actualItems);
+      const plan = calcTotals(planItems);
+      const proj = {
+        kcal: actual.kcal + plan.kcal,
+        carbs: actual.carbs + plan.carbs,
+        protein: actual.protein + plan.protein,
+        fat: actual.fat + plan.fat
+      };
+
+      const kAct = Math.round(actual.kcal);
+      const kPlan = Math.round(plan.kcal);
+      const kProj = Math.round(proj.kcal);
+      const kTgt = Math.round(mode.targetKcal || 0);
+      const kActPct = kTgt > 0 ? round1((kAct / kTgt) * 100) : 0;
+      const kProjPct = kTgt > 0 ? round1((kProj / kTgt) * 100) : 0;
+      const kActOver = kAct > kTgt && kTgt > 0;
+      const kProjOver = kProj > kTgt && kTgt > 0;
+      const kProjDiff = Math.abs(kTgt - kProj);
+
+      $('vDashModeTag').textContent = `${mode.name} ${kTgt.toLocaleString()}`;
+      $('vDashKcal').textContent = kProj.toLocaleString();
+      $('vDashKcalTarget').textContent = `/ ${kTgt.toLocaleString()} kcal`;
+      $('vDashKcalPct').textContent = `${kProjPct}%`;
+      $('vDashKcalPct').className = 'kcal-pct' + (kProjOver ? ' over' : '');
+      $('vBarKcalActual').style.transform = `scaleX(${Math.min(1, kActPct / 100)})`;
+      $('vBarKcalActual').className = 'progress-fill kcal' + (kActOver ? ' over' : '');
+      $('vBarKcalPlan').style.transform = `scaleX(${hasPlan ? Math.min(1, kProjPct / 100) : 0})`;
+      $('vBarKcalPlan').className = 'progress-fill progress-fill-plan kcal' + (kProjOver ? ' over' : '');
+      $('vDashKcalRem').textContent = kProjOver ? `초과 +${kProjDiff.toLocaleString()} kcal` : `남음 ${kProjDiff.toLocaleString()} kcal`;
+      $('vDashKcalRem').className = 'kcal-remain' + (kProjOver ? ' over' : '');
+
+      updateVirtualMacroCard('Carbs', actual.carbs, proj.carbs, mode.carbsG, 'carbs', hasPlan);
+      updateVirtualMacroCard('Protein', actual.protein, proj.protein, mode.proteinG, 'protein', hasPlan);
+      updateVirtualMacroCard('Fat', actual.fat, proj.fat, mode.fatG, 'fat', hasPlan);
+
+      $('vDashBreakdown').textContent = hasPlan
+        ? `실제 ${kAct.toLocaleString()} + 계획 ${kPlan.toLocaleString()} kcal (${planItems.length}건)`
+        : `실제 ${kAct.toLocaleString()} + 계획 0 kcal`;
+    }
+    function updateVirtualMacroCard(key, actRaw, projRaw, tgtRaw, cls, hasPlan) {
+      const act = round1(actRaw), proj = round1(projRaw), tgt = round1(tgtRaw);
+      const actPct = tgt > 0 ? round1((act / tgt) * 100) : 0;
+      const projPct = tgt > 0 ? round1((proj / tgt) * 100) : 0;
+      const actOver = act > tgt && tgt > 0;
+      const projOver = proj > tgt && tgt > 0;
+      const diff = round1(Math.abs(tgt - proj));
+
+      $(`vPct${key}`).textContent = `${projPct}%`;
+      $(`vPct${key}`).className = 'macro-pct tabular' + (projOver ? ' over' : '');
+      $(`vBar${key}Actual`).style.transform = `scaleX(${Math.min(1, actPct / 100)})`;
+      $(`vBar${key}Actual`).className = `progress-fill ${cls}` + (actOver ? ' over' : '');
+      $(`vBar${key}Plan`).style.transform = `scaleX(${hasPlan ? Math.min(1, projPct / 100) : 0})`;
+      $(`vBar${key}Plan`).className = `progress-fill progress-fill-plan ${cls}` + (projOver ? ' over' : '');
+      $(`vVal${key}`).innerHTML = `${proj} <span>/ ${tgt}g</span>`;
+      $(`vRem${key}`).textContent = projOver ? `초과 +${diff}g` : `남음 ${diff}g`;
+      $(`vRem${key}`).className = 'macro-rem tabular' + (projOver ? ' over' : '');
+    }
     function renderMealSections() {
       const day = ensureDayLog(state.date);
-      const mode = getActiveModeForDay(state.date);
-      const actualTotals = calcTotals(day.items.filter((it) => it.mealType !== 'plan'));
       $('btnClearAllMeals').style.display = day.items.length > 0 ? 'inline-flex' : 'none';
 
       $('mealSections').innerHTML = MEAL_META.map((meal) => {
@@ -1100,7 +1165,7 @@
         const isCollapsed = hasItems && Boolean(state.collapsedMeals[meal.key]);
         const subText = hasItems
           ? `탄 ${round1(sub.carbs)}g · 단 ${round1(sub.protein)}g · 지 ${round1(sub.fat)}g`
-          : (meal.isPlan ? '가상 추가 · 시트 업로드 제외' : '기록 없음');
+          : (meal.isPlan ? '가상 추가 · 하단 대시보드에 반영' : '기록 없음');
 
         const clearMealBtnHtml = !hasItems ? '' : `
           <button type="button" class="btn-meal-clear-icon" data-clear-meal="${meal.key}" aria-label="${meal.label} 전체 삭제" title="${meal.label} 전체 삭제">
@@ -1111,21 +1176,6 @@
           <button type="button" class="btn-meal-toggle" data-toggle-meal="${meal.key}" aria-expanded="${!isCollapsed}" aria-label="${meal.label} 상세 ${isCollapsed ? '펼치기' : '접기'}" title="${isCollapsed ? '펼치기' : '접기'}">
             ${SVG_CHEVRON}
           </button>`;
-
-        let planSummaryHtml = '';
-        if (meal.isPlan && hasItems) {
-          const pKcal = Math.round(actualTotals.kcal + sub.kcal);
-          const tgtKcal = Math.round(mode.targetKcal || 0);
-          const diff = tgtKcal - pKcal;
-          const pct = tgtKcal > 0 ? round1((pKcal / tgtKcal) * 100) : 0;
-          const diffLabel = diff < 0
-            ? `<span class="plan-stat-over">초과 +${Math.abs(diff).toLocaleString()} kcal</span>`
-            : `남음 ${diff.toLocaleString()} kcal`;
-          planSummaryHtml = `<div class="plan-inline-summary tabular">
-            <span>실제+계획 ${pKcal.toLocaleString()} / ${tgtKcal.toLocaleString()} kcal (${pct}%)</span>
-            <span>${diffLabel}</span>
-          </div>`;
-        }
 
         const bodyHtml = !hasItems ? '' : `
           <div class="meal-body-wrap">
@@ -1145,7 +1195,6 @@
                     </div>
                   </div>`;
                 }).join('')}
-                ${planSummaryHtml}
               </div>
             </div>
           </div>`;
