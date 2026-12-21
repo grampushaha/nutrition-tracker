@@ -412,7 +412,7 @@
     <header class="app-header">
       <div class="brand">
         <h1>영양기록</h1>
-        <span class="ver-tag tabular">v1.2.3</span>
+        <span class="ver-tag tabular">v1.2.4</span>
       </div>
       <div class="header-actions">
         <button id="btnRefreshSheet" class="icon-circle-btn" type="button" aria-label="시트 상태 새로고침" title="시트 상태 새로고침">
@@ -1272,9 +1272,12 @@
         const data = await callGas('get_day_status', { date: state.date });
         if (data.status === 'recorded' && data.values) {
           const v = data.values;
-          setSheetBadge('recorded', `${data.row}행 · ${Math.round(v.kcal).toLocaleString()}kcal (탄${v.carbs}/단${v.protein}/지${v.fat})`);
-        } else if (data.status === 'no_record') setSheetBadge('no_record', `${data.row}행 · 공란 처리됨 (평균 제외)`);
-        else setSheetBadge('unrecorded', '시트에 아직 기록되지 않은 날짜');
+          const modePrefix = data.modeName ? `[${data.modeName}] ` : '';
+          setSheetBadge('recorded', `${data.row}행 · ${modePrefix}${Math.round(v.kcal).toLocaleString()}kcal (탄${v.carbs}/단${v.protein}/지${v.fat})`);
+        } else if (data.status === 'no_record') {
+          const modePrefix = data.modeName ? `[${data.modeName}] ` : '';
+          setSheetBadge('no_record', `${data.row}행 · ${modePrefix}공란 처리됨 (평균 제외)`);
+        } else setSheetBadge('unrecorded', '시트에 아직 기록되지 않은 날짜');
       } catch (err) { setSheetBadge('error', err.message); }
       finally { setActionLoading(false); }
     }
@@ -2087,15 +2090,19 @@
         }
         return;
       }
+      const mode = getActiveModeForDay(state.date);
+      const modeName = mode ? String(mode.name || '').trim() : '';
       const t = calcTotals(actualItems);
-      const payload = { date: state.date, kcal: Math.round(t.kcal), carbs: round1(t.carbs), protein: round1(t.protein), fat: round1(t.fat) };
+      const payload = { date: state.date, modeName, kcal: Math.round(t.kcal), carbs: round1(t.carbs), protein: round1(t.protein), fat: round1(t.fat) };
       const planNotice = planCount > 0 ? `\n\n※ '계획' 항목 ${planCount}건은 시트 업로드에서 제외됩니다.` : '';
-      if (!confirm(`[${payload.date}] 하루 실제 섭취 합계를 garmin 시트 '영양' 탭(J~M열)에 업로드할까요?\n\n• 총 칼로리: ${payload.kcal.toLocaleString()} kcal\n• 탄수화물: ${payload.carbs} g\n• 단백질: ${payload.protein} g\n• 지방: ${payload.fat} g${planNotice}`)) return;
+      if (!confirm(`[${payload.date}] 하루 실제 섭취 합계를 garmin 시트 '영양' 탭에 업로드할까요?\n\n• 모드 (C열): ${payload.modeName || '-'}\n• 총 칼로리 (J열): ${payload.kcal.toLocaleString()} kcal\n• 탄수화물 (K열): ${payload.carbs} g\n• 단백질 (L열): ${payload.protein} g\n• 지방 (M열): ${payload.fat} g${planNotice}`)) return;
       setActionLoading(true);
       try {
         const res = await callGas('upsert_daily', payload);
-        setSheetBadge('recorded', `${res.row}행 업로드 완료 · ${res.syncedAt}`);
-        showToast(`시트 업로드 완료 (${payload.kcal.toLocaleString()} kcal)`);
+        const savedMode = res.modeName ? res.modeName : '';
+        const modeNote = savedMode ? ` · ${savedMode}` : '';
+        setSheetBadge('recorded', `${res.row}행 업로드 완료${modeNote} · ${res.syncedAt}`);
+        showToast(`시트 업로드 완료 (${savedMode ? savedMode + ' · ' : ''}${payload.kcal.toLocaleString()} kcal)`);
       } catch (err) { alert('업로드 실패: ' + err.message); }
       finally { setActionLoading(false); }
     });
