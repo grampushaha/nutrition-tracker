@@ -347,7 +347,7 @@
     .sel-preset-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; }
     .sel-preset-top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
     .sel-mult-bar { display:flex; gap:5px; align-items:center; margin:8px 0 6px; }
-    .sel-mult-bar .mult-btn { min-height:34px; padding:4px 2px; font-size:12px; }
+    .sel-mult-bar .mult-btn { min-height:34px; padding:4px 2px; font-size:12px; white-space:nowrap; }
     .sel-mult-input { width:64px !important; min-height:34px !important; padding:4px 6px !important; font-size:14px !important; text-align:center; flex-shrink:0; }
     .sel-item-calc { font-size:12px; color:var(--ink-secondary); font-weight:700; }
     .sel-total-box { background:var(--surface); border:1px solid var(--border-strong); color:var(--ink); border-radius:10px; padding:9px 10px; font-size:13px; font-weight:800; margin:8px 0 10px; text-align:center; }
@@ -372,6 +372,7 @@
     .ai-review-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
     .ai-review-head input[type="checkbox"] { width:20px; height:20px; accent-color:var(--ink); flex-shrink:0; }
     .ai-note { font-size:12px; color:var(--ai-ink); background:var(--ai-soft); padding:7px 10px; border-radius:8px; margin-bottom:9px; line-height:1.4; }
+    .lbl-ratio-label { font-size:11.5px; font-weight:700; color:var(--ink-secondary); margin:0 0 5px; }
     .mini-input { min-height:38px !important; padding:6px 4px !important; font-size:14px !important; text-align:center; font-variant-numeric:tabular-nums; }
 
     /* Settings & Feedback */
@@ -412,7 +413,7 @@
     <header class="app-header">
       <div class="brand">
         <h1>영양기록</h1>
-        <span class="ver-tag tabular">v1.2.4</span>
+        <span class="ver-tag tabular">v1.2.5</span>
       </div>
       <div class="header-actions">
         <button id="btnRefreshSheet" class="icon-circle-btn" type="button" aria-label="시트 상태 새로고침" title="시트 상태 새로고침">
@@ -678,7 +679,7 @@
 
       <div id="paneLabelPhoto" style="display:none;">
         <input id="labelCamInput" type="file" accept="image/*" capture="environment" style="display:none;" />
-        <input id="labelGalInput" type="file" accept="image/*" style="display:none;" />
+        <input id="labelGalInput" type="file" accept="image/*" multiple style="display:none;" />
         <div class="photo-pickers">
           <button id="btnLabelCam" type="button" class="photo-btn">
             <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -686,42 +687,27 @@
           </button>
           <button id="btnLabelGal" type="button" class="photo-btn">
             <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            <span>앨범에서 선택</span>
+            <span>앨범 여러 장</span>
           </button>
         </div>
-        <div id="labelPreviewWrap" class="photo-preview-wrap">
-          <img id="labelPreviewImg" alt="영양성분표 미리보기" />
-          <div id="labelImgMeta" class="img-meta tabular"></div>
+        <div class="helper-copy">제품 앞·뒷면(제품명+성분표)이나 여러 가공식품 성분표를 최대 5장까지 함께 올릴 수 있습니다.</div>
+        <div id="labelPreviewWrap" class="photo-preview-wrap" style="text-align:left;">
+          <div class="photo-summary">
+            <span id="labelImgMeta" class="img-meta tabular" style="margin:0;"></span>
+            <button id="btnClearLabelPhotos" type="button" class="btn-soft btn-sm">전체 비우기</button>
+          </div>
+          <div id="labelPhotoGrid" class="photo-grid"></div>
         </div>
         <div style="margin-bottom:12px;">
           <label for="labelHintInput">제품명 또는 참고 메모 (선택)</label>
-          <input id="labelHintInput" type="text" placeholder="예: 풀무원 그릭요거트" />
+          <input id="labelHintInput" type="text" placeholder="예: 풀무원 그릭요거트, 프로틴바" />
         </div>
         <button id="btnAnalyzeLabelPhoto" type="button" class="btn-ai" disabled>AI로 영양성분표 추출하기</button>
         <div id="labelAiError" class="ai-error-box"></div>
         <div id="labelResultWrap" style="display:none;margin-top:14px;">
-          <div id="labelNoteBox" class="ai-note"></div>
-          <label>실제 섭취 비율 (표기 기준량 대비)</label>
-          <div class="mult-row">
-            <button type="button" class="mult-btn ratio-btn tabular" data-ratio="50">50%</button>
-            <button type="button" class="mult-btn ratio-btn active tabular" data-ratio="100">100%</button>
-            <button type="button" class="mult-btn ratio-btn tabular" data-ratio="150">150%</button>
-            <button type="button" class="mult-btn ratio-btn tabular" data-ratio="200">200%</button>
-          </div>
-          <div class="row" style="margin-bottom:12px;">
-            <label for="labelRatioInput" style="margin:0;white-space:nowrap;">직접 비율 (%)</label>
-            <input id="labelRatioInput" type="number" step="5" min="5" value="100" class="tabular" />
-          </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div><label for="lblName">음식명</label><input id="lblName" type="text" /></div>
-            <div class="grid-4">
-              <div><label for="lblKcal">kcal</label><input id="lblKcal" type="number" step="1" min="0" class="mini-input" /></div>
-              <div><label for="lblCarbs">탄(g)</label><input id="lblCarbs" type="number" step="0.1" min="0" class="mini-input" /></div>
-              <div><label for="lblProtein">단(g)</label><input id="lblProtein" type="number" step="0.1" min="0" class="mini-input" /></div>
-              <div><label for="lblFat">지(g)</label><input id="lblFat" type="number" step="0.1" min="0" class="mini-input" /></div>
-            </div>
-            <button id="btnSaveLabelItem" type="button" class="btn-primary" style="margin-top:2px;">확인 후 저장하기</button>
-          </div>
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">추출 결과 확인 및 섭취 비율 조절</div>
+          <div id="labelResultList"></div>
+          <button id="btnSaveLabelItem" type="button" class="btn-primary" style="margin-top:4px;">확인 후 저장하기</button>
         </div>
       </div>
 
@@ -891,6 +877,7 @@
 
   <script>
     const MAX_FOOD_PHOTOS = 5;
+    const MAX_LABEL_PHOTOS = 5;
     const STORAGE_KEYS = { API:'nutri_api_v1', LOGS:'nutri_logs_v1', SETTINGS:'nutri_settings_v1', PRESETS:'nutri_presets_v1' };
     const DEFAULT_CATEGORIES = ['탄수화물', '단백질', '과일·견과', '유제품', '음료·보충제', '기타'];
 
@@ -947,7 +934,7 @@
       modalMealType: 'breakfast', editingItemId: null,
       selectedPresets: [], presetFilterCat: 'all',
       editingModeId: null, editingPresetId: null,
-      foodPhotos: [], labelPhotoBase64: '', labelBaseItem: null
+      foodPhotos: [], labelPhotos: [], labelResults: []
     };
 
     function getTodayStr() {
@@ -1300,13 +1287,30 @@
       $('btnAnalyzeFoodPhoto').disabled = false;
       $('btnAnalyzeFoodPhoto').textContent = `AI로 음식 사진 분석하기 (${list.length}장)`;
     }
+    function renderLabelPhotoGrid() {
+      const list = state.labelPhotos;
+      if (!list.length) {
+        $('labelPreviewWrap').style.display = 'none'; $('labelPhotoGrid').innerHTML = '';
+        $('btnAnalyzeLabelPhoto').disabled = true; $('btnAnalyzeLabelPhoto').textContent = 'AI로 영양성분표 추출하기';
+        return;
+      }
+      const totalKb = list.reduce((sum, p) => sum + (p.kb || 0), 0);
+      $('labelImgMeta').textContent = `첨부 ${list.length}/${MAX_LABEL_PHOTOS}장 · 약 ${totalKb}KB`;
+      $('labelPhotoGrid').innerHTML = list.map((p, idx) => `
+        <div class="photo-thumb">
+          <img src="${p.dataUrl}" alt="영양성분표 사진 ${idx + 1}" />
+          <button type="button" class="photo-del" data-del-label-photo="${p.id}" aria-label="사진 삭제">${SVG_X_XS}</button>
+        </div>`).join('');
+      $('labelPreviewWrap').style.display = 'block';
+      $('btnAnalyzeLabelPhoto').disabled = false;
+      $('btnAnalyzeLabelPhoto').textContent = `AI로 영양성분표 추출하기 (${list.length}장)`;
+    }
     function resetAiModalStates() {
-      state.foodPhotos = []; state.labelPhotoBase64 = ''; state.labelBaseItem = null;
+      state.foodPhotos = []; state.labelPhotos = []; state.labelResults = [];
       ['foodCamInput','foodGalInput','foodHintInput','labelCamInput','labelGalInput','labelHintInput','aiTextInput'].forEach((id) => $(id).value = '');
       ['foodPreviewWrap','foodAiError','foodReviewWrap','labelPreviewWrap','labelAiError','labelResultWrap','textAiError','textReviewWrap'].forEach((id) => $(id).style.display = 'none');
-      $('foodReviewList').innerHTML = ''; $('textReviewList').innerHTML = '';
-      $('btnAnalyzeLabelPhoto').disabled = true; $('labelRatioInput').value = '100';
-      renderFoodPhotoGrid();
+      $('foodReviewList').innerHTML = ''; $('labelResultList').innerHTML = ''; $('textReviewList').innerHTML = '';
+      renderFoodPhotoGrid(); renderLabelPhotoGrid();
     }
     function openFoodModal(mealKey, editItem = null) {
       state.modalMealType = editItem ? editItem.mealType : mealKey;
@@ -1391,15 +1395,68 @@
       setModalOpen('foodModal', false);
       renderAll(); showToast(`${toAdd.length}건 저장 완료`);
     }
-    function applyLabelRatio(ratioPct) {
-      if (!state.labelBaseItem) return;
-      const ratio = Math.max(1, Number(ratioPct) || 100) / 100;
-      const b = state.labelBaseItem;
-      $('lblName').value = b.name + (ratio === 1 ? '' : ` (${Math.round(ratio * 100)}%)`);
-      $('lblKcal').value = Math.round(b.kcal * ratio);
-      $('lblCarbs').value = round1(b.carbs * ratio);
-      $('lblProtein').value = round1(b.protein * ratio);
-      $('lblFat').value = round1(b.fat * ratio);
+
+    /* 성분표 다중 추출 결과 카드 및 개별 섭취 비율 환산 */
+    function formatLabelDisplayName(baseName, ratioPct) {
+      const rounded = Math.round(ratioPct);
+      return rounded === 100 ? baseName : `${baseName} (${rounded}%)`;
+    }
+    function updateLabelSaveButton() {
+      const count = state.labelResults.filter((r) => r.checked).length;
+      const btn = $('btnSaveLabelItem');
+      if (state.labelResults.length <= 1) {
+        btn.textContent = '확인 후 저장하기';
+      } else {
+        btn.textContent = count > 0 ? `선택한 ${count}개 저장하기` : '저장할 항목 선택';
+      }
+      btn.disabled = count === 0;
+    }
+    function renderLabelResultList() {
+      $('labelResultList').innerHTML = state.labelResults.map((entry, i) => {
+        const ratio = entry.ratioPct / 100;
+        const dispName = formatLabelDisplayName(entry.baseName, entry.ratioPct);
+        return `
+          <div class="ai-review-card" data-lbl-idx="${i}">
+            <div class="ai-review-head">
+              <input type="checkbox" class="lbl-check" data-lbl-check-idx="${i}" ${entry.checked ? 'checked' : ''} aria-label="항목 선택" />
+              <input type="text" class="lbl-name" data-lbl-name-idx="${i}" value="${escapeHtml(dispName)}" style="min-height:38px;padding:7px 10px;font-size:14.5px;font-weight:700;" />
+            </div>
+            <div class="ai-note">추출 기준: ${escapeHtml(entry.note || '표기 기준량 100%')}</div>
+            <div class="lbl-ratio-label">실제 섭취 비율 (기준량 대비 · 직접 % 입력)</div>
+            <div class="sel-mult-bar" style="margin:0 0 9px;">
+              ${[50, 100, 150, 200].map((v) => `<button type="button" class="mult-btn tabular ${Math.round(entry.ratioPct) === v ? 'active' : ''}" data-lbl-ratio-idx="${i}" data-lbl-ratio="${v}">${v}%</button>`).join('')}
+              <input type="number" step="5" min="5" value="${Math.round(entry.ratioPct)}" class="sel-mult-input lbl-ratio-input tabular" data-lbl-ratio-input="${i}" aria-label="직접 섭취 비율(%)" />
+            </div>
+            <div class="grid-4">
+              <div><label>kcal</label><input type="number" step="1" min="0" class="mini-input lbl-kcal" value="${Math.round(entry.kcal * ratio)}" /></div>
+              <div><label>탄(g)</label><input type="number" step="0.1" min="0" class="mini-input lbl-carbs" value="${round1(entry.carbs * ratio)}" /></div>
+              <div><label>단(g)</label><input type="number" step="0.1" min="0" class="mini-input lbl-protein" value="${round1(entry.protein * ratio)}" /></div>
+              <div><label>지(g)</label><input type="number" step="0.1" min="0" class="mini-input lbl-fat" value="${round1(entry.fat * ratio)}" /></div>
+            </div>
+          </div>`;
+      }).join('');
+      updateLabelSaveButton();
+    }
+    function applyLabelCardRatio(idx, rawPct, syncInput = true) {
+      const entry = state.labelResults[idx];
+      if (!entry) return;
+      const ratioPct = Math.max(1, Number(rawPct) || 100);
+      entry.ratioPct = ratioPct;
+      const ratio = ratioPct / 100;
+      const card = document.querySelector(`#labelResultList .ai-review-card[data-lbl-idx="${idx}"]`);
+      if (!card) return;
+      if (syncInput) {
+        const inp = card.querySelector('.lbl-ratio-input');
+        if (inp) inp.value = Math.round(ratioPct);
+      }
+      card.querySelectorAll('[data-lbl-ratio]').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.lblRatio) === Math.round(ratioPct));
+      });
+      card.querySelector('.lbl-name').value = formatLabelDisplayName(entry.baseName, ratioPct);
+      card.querySelector('.lbl-kcal').value = Math.round(entry.kcal * ratio);
+      card.querySelector('.lbl-carbs').value = round1(entry.carbs * ratio);
+      card.querySelector('.lbl-protein').value = round1(entry.protein * ratio);
+      card.querySelector('.lbl-fat').value = round1(entry.fat * ratio);
     }
 
     function renderPresetCatChips() {
@@ -1836,61 +1893,130 @@
     });
     $('btnSaveFoodReview').addEventListener('click', () => saveCheckedReviewItems('foodReviewList', 'food_photo'));
 
-    $('btnLabelCam').addEventListener('click', () => $('labelCamInput').click());
-    $('btnLabelGal').addEventListener('click', () => $('labelGalInput').click());
-    async function handleLabelFileSelect(file) {
-      if (!file) return;
+    // 성분표 사진 AI (다중 선택 최대 5장)
+    $('btnLabelCam').addEventListener('click', () => {
+      if (state.labelPhotos.length >= MAX_LABEL_PHOTOS) { showToast(`최대 ${MAX_LABEL_PHOTOS}장까지 첨부할 수 있습니다.`); return; }
+      $('labelCamInput').click();
+    });
+    $('btnLabelGal').addEventListener('click', () => {
+      if (state.labelPhotos.length >= MAX_LABEL_PHOTOS) { showToast(`최대 ${MAX_LABEL_PHOTOS}장까지 첨부할 수 있습니다.`); return; }
+      $('labelGalInput').click();
+    });
+    async function handleLabelFilesSelect(fileList) {
+      const files = Array.from(fileList || []); if (!files.length) return;
       $('labelAiError').style.display = 'none'; $('labelResultWrap').style.display = 'none';
+      const remain = MAX_LABEL_PHOTOS - state.labelPhotos.length;
+      if (files.length > remain) showToast(`최대 ${MAX_LABEL_PHOTOS}장까지 가능해 앞 ${remain}장만 추가합니다.`);
       try {
-        const comp = await compressImageFile(file, 1024, 0.75);
-        state.labelPhotoBase64 = comp.base64;
-        $('labelPreviewImg').src = comp.dataUrl;
-        $('labelImgMeta').textContent = `압축 완료: ${comp.width}×${comp.height}px · 약 ${comp.kb}KB`;
-        $('labelPreviewWrap').style.display = 'block'; $('btnAnalyzeLabelPhoto').disabled = false;
+        for (const file of files.slice(0, remain)) {
+          const comp = await compressImageFile(file, 1024, 0.75);
+          state.labelPhotos.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`, ...comp });
+        }
+        renderLabelPhotoGrid();
       } catch (err) { showAiError('labelAiError', err.message); }
       finally { $('labelCamInput').value = ''; $('labelGalInput').value = ''; }
     }
-    $('labelCamInput').addEventListener('change', (e) => handleLabelFileSelect(e.target.files[0]));
-    $('labelGalInput').addEventListener('change', (e) => handleLabelFileSelect(e.target.files[0]));
+    $('labelCamInput').addEventListener('change', (e) => handleLabelFilesSelect(e.target.files));
+    $('labelGalInput').addEventListener('change', (e) => handleLabelFilesSelect(e.target.files));
+    $('labelPhotoGrid').addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del-label-photo]'); if (!del) return;
+      state.labelPhotos = state.labelPhotos.filter((p) => p.id !== del.dataset.delLabelPhoto);
+      renderLabelPhotoGrid();
+    });
+    $('btnClearLabelPhotos').addEventListener('click', () => {
+      state.labelPhotos = []; state.labelResults = [];
+      $('labelResultWrap').style.display = 'none'; $('labelResultList').innerHTML = '';
+      renderLabelPhotoGrid();
+    });
     $('btnAnalyzeLabelPhoto').addEventListener('click', async () => {
-      if (!state.labelPhotoBase64) return;
+      if (!state.labelPhotos.length) return;
       const btn = $('btnAnalyzeLabelPhoto'); btn.disabled = true;
-      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>성분표 읽는 중...</span>';
+      btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>성분표 ${state.labelPhotos.length}장 읽는 중...</span>`;
       $('labelAiError').style.display = 'none'; $('labelResultWrap').style.display = 'none';
       try {
-        const data = await callGas('analyze_food', { mode:'label_photo', imageBase64:state.labelPhotoBase64, mimeType:'image/jpeg', text:$('labelHintInput').value.trim() }, 120000);
-        state.labelBaseItem = data.items[0];
-        $('labelNoteBox').textContent = '추출 기준: ' + (state.labelBaseItem.note || '표기 기준량 100%');
-        $('labelRatioInput').value = '100';
-        document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.toggle('active', b.dataset.ratio === '100'));
-        applyLabelRatio(100); $('labelResultWrap').style.display = 'block';
+        const data = await callGas('analyze_food', {
+          mode: 'label_photo',
+          images: state.labelPhotos.map((p) => ({ base64: p.base64, mimeType: 'image/jpeg' })),
+          text: $('labelHintInput').value.trim()
+        }, 120000);
+        state.labelResults = data.items.map((it, idx) => ({
+          id: idx,
+          baseName: it.name,
+          kcal: Number(it.kcal) || 0,
+          carbs: Number(it.carbs) || 0,
+          protein: Number(it.protein) || 0,
+          fat: Number(it.fat) || 0,
+          note: it.note || '',
+          ratioPct: 100,
+          checked: true
+        }));
+        renderLabelResultList();
+        $('labelResultWrap').style.display = 'block';
         if (data.fallbackUsed) showToast(`보조 모델(${data.model})로 추출 완료`);
       } catch (err) { showAiError('labelAiError', err.message); }
-      finally { btn.disabled = false; btn.textContent = 'AI로 영양성분표 추출하기'; }
+      finally {
+        btn.disabled = !state.labelPhotos.length;
+        btn.textContent = state.labelPhotos.length ? `AI로 영양성분표 추출하기 (${state.labelPhotos.length}장)` : 'AI로 영양성분표 추출하기';
+      }
     });
-    document.querySelectorAll('.ratio-btn').forEach((btn) => btn.addEventListener('click', () => {
-      $('labelRatioInput').value = btn.dataset.ratio;
-      document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      applyLabelRatio(btn.dataset.ratio);
-    }));
-    $('labelRatioInput').addEventListener('input', () => {
-      const val = $('labelRatioInput').value;
-      document.querySelectorAll('.ratio-btn').forEach((b) => b.classList.toggle('active', b.dataset.ratio === val));
-      applyLabelRatio(val);
+    $('labelResultList').addEventListener('click', (e) => {
+      const rBtn = e.target.closest('[data-lbl-ratio]');
+      if (rBtn) {
+        applyLabelCardRatio(Number(rBtn.dataset.lblRatioIdx), rBtn.dataset.lblRatio, true);
+      }
+    });
+    $('labelResultList').addEventListener('change', (e) => {
+      const chk = e.target.closest('[data-lbl-check-idx]');
+      if (chk) {
+        const idx = Number(chk.dataset.lblCheckIdx);
+        if (state.labelResults[idx]) {
+          state.labelResults[idx].checked = chk.checked;
+          updateLabelSaveButton();
+        }
+      }
+    });
+    $('labelResultList').addEventListener('input', (e) => {
+      const ratioInp = e.target.closest('[data-lbl-ratio-input]');
+      if (ratioInp) {
+        applyLabelCardRatio(Number(ratioInp.dataset.lblRatioInput), ratioInp.value, false);
+        return;
+      }
+      const nameInp = e.target.closest('[data-lbl-name-idx]');
+      if (nameInp) {
+        const idx = Number(nameInp.dataset.lblNameIdx);
+        const entry = state.labelResults[idx];
+        if (entry) {
+          const raw = nameInp.value;
+          const pct = Math.round(entry.ratioPct);
+          const suffix = ` (${pct}%)`;
+          entry.baseName = (pct !== 100 && raw.endsWith(suffix))
+            ? raw.slice(0, -suffix.length)
+            : raw;
+        }
+      }
     });
     $('btnSaveLabelItem').addEventListener('click', () => {
-      const name = $('lblName').value.trim(); if (!name) { alert('음식명을 입력해 주세요.'); return; }
-      ensureDayLog(state.date).items.push({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`, mealType: state.modalMealType, name,
-        kcal: Math.max(0, Math.round(Number($('lblKcal').value) || 0)),
-        carbs: Math.max(0, round1(Number($('lblCarbs').value) || 0)),
-        protein: Math.max(0, round1(Number($('lblProtein').value) || 0)),
-        fat: Math.max(0, round1(Number($('lblFat').value) || 0)),
-        inputMethod: 'label_photo', createdAt: new Date().toISOString()
+      const toAdd = [];
+      document.querySelectorAll('#labelResultList .ai-review-card').forEach((card) => {
+        if (!card.querySelector('.lbl-check').checked) return;
+        const name = card.querySelector('.lbl-name').value.trim();
+        if (!name) return;
+        toAdd.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
+          mealType: state.modalMealType, name,
+          kcal: Math.max(0, Math.round(Number(card.querySelector('.lbl-kcal').value) || 0)),
+          carbs: Math.max(0, round1(Number(card.querySelector('.lbl-carbs').value) || 0)),
+          protein: Math.max(0, round1(Number(card.querySelector('.lbl-protein').value) || 0)),
+          fat: Math.max(0, round1(Number(card.querySelector('.lbl-fat').value) || 0)),
+          inputMethod: 'label_photo', createdAt: new Date().toISOString()
+        });
       });
+      if (!toAdd.length) { alert('저장할 항목을 1개 이상 체크해 주세요.'); return; }
+      ensureDayLog(state.date).items.push(...toAdd);
       state.collapsedMeals[state.modalMealType] = false;
       saveJson(STORAGE_KEYS.LOGS, state.logs); setModalOpen('foodModal', false);
-      renderAll(); showToast(`${name} 저장 완료`);
+      renderAll();
+      showToast(toAdd.length === 1 ? `${toAdd[0].name} 저장 완료` : `성분표 ${toAdd.length}건 저장 완료`);
     });
 
     $('btnAnalyzeText').addEventListener('click', async () => {
