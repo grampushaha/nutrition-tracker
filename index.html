@@ -413,7 +413,7 @@
     <header class="app-header">
       <div class="brand">
         <h1>영양기록</h1>
-        <span class="ver-tag tabular">v1.2.5</span>
+        <span class="ver-tag tabular">v1.2.6</span>
       </div>
       <div class="header-actions">
         <button id="btnRefreshSheet" class="icon-circle-btn" type="button" aria-label="시트 상태 새로고침" title="시트 상태 새로고침">
@@ -1149,7 +1149,7 @@
         const items = day.items.filter((it) => it.mealType === meal.key);
         const sub = calcTotals(items);
         const hasItems = items.length > 0;
-        const isCollapsed = hasItems && Boolean(state.collapsedMeals[meal.key]);
+        const isCollapsed = hasItems && state.collapsedMeals[meal.key] !== false;
         const subText = hasItems
           ? `탄 ${round1(sub.carbs)}g · 단 ${round1(sub.protein)}g · 지 ${round1(sub.fat)}g`
           : (meal.isPlan ? '가상 추가 · 하단 대시보드에 반영' : '기록 없음');
@@ -1694,7 +1694,7 @@
       const toggleBtn = e.target.closest('[data-toggle-meal]');
       if (toggleBtn) {
         const mealKey = toggleBtn.dataset.toggleMeal;
-        const nextCollapsed = !state.collapsedMeals[mealKey];
+        const nextCollapsed = !(state.collapsedMeals[mealKey] !== false);
         state.collapsedMeals[mealKey] = nextCollapsed;
         const card = toggleBtn.closest('[data-meal-card]');
         if (card) {
@@ -1723,7 +1723,7 @@
         const label = meta ? meta.label : '끼니';
         if (!confirm(`${label} 기록 ${count}건을 모두 삭제할까요?`)) return;
         day.items = day.items.filter((it) => it.mealType !== mealKey);
-        state.collapsedMeals[mealKey] = false;
+        delete state.collapsedMeals[mealKey];
         saveJson(STORAGE_KEYS.LOGS, state.logs);
         renderAll();
         showToast(`${label} 기록 ${count}건을 삭제했습니다.`);
