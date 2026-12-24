@@ -9,7 +9,7 @@
 ## 1. High-Level Structure
 
 - **Frontend (화면 / PWA)**: 단일 파일 `index.html` + `manifest.json` + `sw.js` + 아이콘(`icon-192.png`, `icon-512.png`). GitHub Pages 정적 호스팅(`https://grampushaha.github.io/nutrition-tracker/`).
-- **Backend / API (연산·중계)**: Google Apps Script Web App (`영양기록 API`, `v0.8.7`). Apps Script 에디터에서 수동 `배포 관리 > 새 버전 배포`로 반영. (GAS `.gs` 코드는 본 Git 저장소 외부에서 관리.)
+- **Backend / API (연산·중계)**: Google Apps Script Web App (`영양기록 API`, `v0.8.7`). 소스는 `gas/Code.gs`에서 Git으로 버전 관리하고, 실제 운영 반영은 Apps Script 에디터에서 수동 `배포 관리 > 새 버전 배포`로 수행.
 - **Database / Storage (이중 저장)**:
   - 클라이언트(실시간 상세 기록): 브라우저 `localStorage` (`nutri_*_v1` 4개 키)
   - 클라우드(일일 요약 영구 보관): Google Sheets `garmin` 스프레드시트 → `'영양'` 탭
@@ -38,6 +38,8 @@ flowchart LR
 ├── icon-512.png        # PWA 스플래시/설치 아이콘 (512x512 PNG RGB, 303,999B)
 ├── README.md           # 저장소 기본 설명
 ├── AGENTS.md           # 프로젝트 전용 작업/보안 규칙서
+├── gas/
+│   └── Code.gs         # GAS 백엔드 API 소스 (영양기록 API v0.8.7)
 └── docs/
     ├── PRD.md          # 요구사항 정의서 및 차기 백로그
     ├── architecture.md # 시스템 구조·데이터 흐름·시트 스키마 (본 문서)
@@ -137,3 +139,5 @@ flowchart LR
 | `SPREADSHEET_ID` | Google Sheets | 대상 `garmin` 스프레드시트 식별자 |
 | `API_TOKEN` | 프론트엔드 ↔ GAS | 개인 API 호출 인증 토큰 (`body.token` 검증) |
 | `GEMINI_API_KEY` | Google Gemini API (`v1beta`) | 음식사진/성분표/텍스트 AI 영양 분석 인증 |
+| `GEMINI_MODEL` | Google Gemini API (`v1beta`) | (선택) 주 분석 모델 지정 (미입력 시 `'gemini-3.5-flash-lite'`) |
+| `GEMINI_FALLBACK_MODELS` | Google Gemini API (`v1beta`) | (선택) 쉼표 구분 보조 모델 목록 (미입력 시 `'gemini-3.6-flash,gemini-4-hydrogen'`) |

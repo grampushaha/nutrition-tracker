@@ -33,19 +33,19 @@
 
 ### Antigravity 이관 (`2026-12-24`)
 - [x] GitHub 저장소(`nutrition-tracker`) 로컬 루트 클론 및 실제 코드 점검 (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`)
-- [x] 프로젝트 기준 문서 4종 작성: `AGENTS.md`, `docs/PRD.md`, `docs/architecture.md`, `docs/status.md`
+- [x] 프로젝트 기준 문서 4종 작성: `AGENTS.md`, `docs/PRD.md`, `docs/architecture.md`, `docs/status.md` (`02b4222` 커밋·푸시 완료)
+- [x] GAS 백엔드 `v0.8.7` 소스 파일(`gas/Code.gs`) Git 저장소 편입 및 관련 문서(`AGENTS.md`, `docs/architecture.md`, `docs/status.md`) 최신화
 
 ---
 
 ## 진행 중인 작업 (In Progress)
 
-- [ ] 사용자 기준 문서 4종 검토 후 Git 커밋 및 푸시 승인 대기
+- [ ] 없음 (기준 문서 4종 및 `gas/Code.gs` 반영 완료)
 
 ---
 
 ## 차기 예정 작업 (Next Up)
 
-- [ ] 기준 문서 4종 검토 완료 후 `main` 브랜치 커밋/푸시
 - [ ] `[Docs]` 대화창 Pin 고정 확인 (기능 수정은 `[UI]`/`[API]`/`[Ops]` 새 대화로 분리)
 
 ---

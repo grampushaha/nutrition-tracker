@@ -9,7 +9,7 @@
 - **현재 버전**: 프론트엔드 `v1.2.7` / GAS 백엔드(`영양기록 API`) `v0.8.7`
 - **기술 스택**:
   - Frontend: 단일 파일 `index.html` + `manifest.json` + `sw.js` + 아이콘(`icon-192.png`, `icon-512.png`) — Vanilla HTML/CSS/JS, Pretendard Variable(`v1.3.9` CDN), 커스텀 인라인 SVG, **빌드 도구 없음**
-  - Backend: Google Apps Script Web App (`영양기록 API`, 현재 최신 `v0.8.7`, 외부 `.gs` 소스는 Apps Script 에디터에서 별도 관리)
+  - Backend: Google Apps Script Web App (`영양기록 API`, 현재 최신 `v0.8.7`, 소스는 `gas/Code.gs`에서 추적하며 배포는 Apps Script 에디터에서 수동 수행)
   - Database / Storage: 브라우저 `localStorage` + Google Sheets (`garmin` 스프레드시트 → `'영양'` 탭)
   - AI Engine: Google Gemini API (`v1beta`, JSON Schema 강제, 폴백 순서: `gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-4-hydrogen`)
 
