@@ -1,7 +1,7 @@
 # 영양기록 (NutriLog) PRD — 제품 요구사항 정의서
 
-- **문서 상태**: 기존 운영 앱(`v1.2.7` / GAS `v0.8.7`) Antigravity 이관 기준선 고정
-- **최종 업데이트**: 2026-12-24
+- **문서 상태**: `v1.3.0` / GAS `v0.9.0` 운영 배포 완료 기준선
+- **최종 업데이트**: 2026-12-26
 - **배포 URL**: https://grampushaha.github.io/nutrition-tracker/
 - **저장소**: https://github.com/grampushaha/nutrition-tracker
 
@@ -39,7 +39,7 @@
 
 ---
 
-## 3. Functional Requirements — Implemented (`v1.2.7`)
+## 3. Functional Requirements — Implemented (`v1.3.0`)
 
 ### 3.1 UI / 네비게이션 / 동기화 상태
 - 모바일 네이티브 스타일 라이트 UI (`max-width: 520px`, Safe Area `viewport-fit=cover`, Pretendard Variable, 커스텀 SVG 아이콘)
@@ -87,15 +87,30 @@
 ### 3.6 백업·복원 및 PWA
 - `[설정 > 시트·AI연동]`에서 `{ settings, presets }` JSON 클립보드 복사(실패 시 텍스트 영역 폴백) 및 JSON 붙여넣기 복원
   - 보안상 `api`(GAS URL, API 토큰)와 `logs`는 백업 JSON에 포함하지 않음
-- `manifest.json` standalone PWA + `icon-192.png`, `icon-512.png` + `sw.js` (`nutrilog-v1.2.7`) 프리캐시 및 Network-First 오프라인 폴백
+- `manifest.json` standalone PWA + `icon-192.png`, `icon-512.png` + `sw.js` (`nutrilog-v1.3.0`) 프리캐시 및 Network-First 오프라인 폴백
+
+### 3.7 가민 TDEE·3모드 목표 읽기 전용 연동 (`v1.3.0`)
+- **시트 설정 패널 동기화 (`AL3:AS22`)**:
+  - `[설정 > 목표·모드]` 상단 **`시트에서 목표·계수 불러오기`** 수동 버튼으로 `휴식`/`운동`/`최대` 등 목표 모드와 기준 체중·단백질/지방 계수를 읽기 전용으로 불러온다.
+  - **`앱 열 때 시트 목표 자동 동기화`** 토글(`nutri_settings_v1.autoSyncTargets`, 기본값 `false`)로 선택적 시작 시 동기화를 지원한다.
+  - 기존 로컬 모드명과 일치하는 `modeId`를 보존해 과거 날짜 로그 참조가 깨지지 않는다.
+- **상단 대시보드 가민 TDEE 참고 바 (`#tdeeStrip`)**:
+  - `'칼로리'` 탭(`A:D`)에서 선택 날짜의 총소모(`TDEE`)·활동소모·`+잉여` 목표 기준을 조회(미존재 시 `'영양'` 탭 `P:Q열` 수식 결과 폴백)하여 모드 칩 바 아래에 슬림 배지로 표시한다.
+  - 오늘 날짜의 당일 TDEE는 진행 중 값이므로 **`진행 중`** 배지를 함께 표시한다.
+  - 날짜 매칭은 `Utilities.formatDate(val, 'Asia/Seoul', 'yyyy-MM-dd')` 기준으로 수행해 타임존 밀림을 방지한다.
+- **원탭 모드 제안 (자동 전환 금지)**:
+  - 1순위 시트 `C열` 지정 모드(`sheet_mode`), 2순위 `TDEE + 가민 비교 잉여`에 가장 가까운 목표 모드(`tdee_match`)를 계산한다.
+  - 현재 활성 모드와 다를 때만 **`시트/추천 '모드' 적용`** 원탭 버튼을 노출한다.
+- **확인 팝업 열 표기 정비**:
+  - `영양 섭취 완료`·`기록 없음` 확인 팝업의 열 표기를 실제 쓰기 열인 **`H~K열`**(`H` 칼로리, `I` 탄, `J` 단, `K` 지)로 일치시켰다.
 
 ---
 
 ## 4. Out of Scope & Next Backlog
 
-### 차기 백로그 (`v1.3` 후보)
-- [ ] `garmin` 시트 운동 소모 칼로리(TDEE) 목표 자동 연동
-- [ ] 주간/월간 섭취 추이 요약 뷰
+### 완료 및 제외 정리 (`v1.3.0` 기준)
+- [x] `garmin` 시트 운동 소모 칼로리(TDEE) & 3모드 목표 읽기 전용 연동 (`v1.3.0` / GAS `v0.9.0` 완료)
+- ~~주간/월간 섭취 추이 요약 뷰~~ (`garmin` 시트 대시보드에서 이미 제공되므로 앱 구현 범위에서 제외)
 
 ### 명시적 제외 범위 (Out of Scope)
 - 다중 사용자 계정/로그인/OAuth
@@ -108,28 +123,28 @@
 ## 5. Data Schema & I/O (요약)
 
 - **로컬 저장소 (`localStorage`)**: `nutri_api_v1`, `nutri_logs_v1`, `nutri_settings_v1`, `nutri_presets_v1`
-- **GAS 엔드포인트 (`POST text/plain`)**: `ping`, `get_day_status`, `analyze_food`, `upsert_daily`, `mark_empty`
-- **Google Sheets (`garmin` → `'영양'` 탭 · GAS `v0.8.7`)**: `A` 날짜, `B` 요일, `C` 구분(모드명), `D~G` 목표 달성률(수식), `H~K` 실제 섭취(kcal/탄/단/지), `L~O` 모드 목표(수식), `P~R` 가민 TDEE 비교(수식), `T~AS` 인바디 및 목표 모드 설정표
+- **GAS 엔드포인트 (`POST text/plain`)**: `ping`, `get_day_status`, `get_targets_and_tdee`, `analyze_food`, `upsert_daily`, `mark_empty`
+- **Google Sheets (`garmin` → `'영양'`·`'칼로리'` 탭 · GAS `v0.9.0`)**: `A` 날짜, `B` 요일, `C` 구분(모드명), `D~G` 목표 달성률(수식), `H~K` 실제 섭취(kcal/탄/단/지), `L~O` 모드 목표(수식), `P~R` 가민 TDEE 비교(수식), `T~AS` 인바디·설정 패널(`AL3:AS22`)·목표 변경 이력(`AL24:AS26`) / `'칼로리'` 탭(`A:D`) 읽기 전용
 - 상세 스키마는 [docs/architecture.md](architecture.md) 참조
 
 ---
 
 ## 6. Tech Stack & Constraints
 
-- **Frontend**: Vanilla HTML/CSS/JS 단일 파일(`index.html`), Pretendard Variable `v1.3.9` CDN, `sw.js` 캐시 `nutrilog-v1.2.7`
-- **Backend**: Google Apps Script `영양기록 API` (`v0.8.7`, 수동 배포)
+- **Frontend**: Vanilla HTML/CSS/JS 단일 파일(`index.html`), Pretendard Variable `v1.3.9` CDN, `sw.js` 캐시 `nutrilog-v1.3.0`
+- **Backend**: Google Apps Script `영양기록 API` (`v0.9.0`, `gas/Code.gs`, 수동 배포)
 - **AI Engine**: Google Gemini API `v1beta`, JSON Schema 강제, 폴백 순서:
   1. `gemini-3.5-flash-lite`
   2. `gemini-3.6-flash`
   3. `gemini-4-hydrogen`
 - **보안 제약**: `SPREADSHEET_ID`, `API_TOKEN`, `GEMINI_API_KEY`는 GAS 스크립트 속성에만 저장(코드·문서·Git 하드코딩 금지)
-- **기존 문구 보호**: `index.html` 확인 팝업 문구(열 표기 등) 임의 수정 금지
+- **기존 문구 보호**: `index.html` 확인 팝업 문구(열 표기 등) 임의 수정 금지 (`v1.3.0`에서 `H~K열` 표기로 정비 완료)
 
 ---
 
 ## 7. Edge Cases & Error Handling
 
-- **AI 분석 실패/네트워크 끊김**: `analyze_food`, `ping`, `get_day_status`는 네트워크 오류(`TypeError`/`Failed to fetch`/`Load failed`) 시 1초 대기 후 1회 자동 재시도(총 2회). 타임아웃 120초(`AbortController`). 실패 시 에러 박스에 `숫자 직접 입력으로 전환` 버튼 제공.
+- **AI 분석 실패/네트워크 끊김**: `analyze_food`, `ping`, `get_day_status`, `get_targets_and_tdee`는 네트워크 오류(`TypeError`/`Failed to fetch`/`Load failed`) 시 1초 대기 후 1회 자동 재시도(총 2회). 타임아웃 120초(`AbortController`). 실패 시 에러 박스에 `숫자 직접 입력으로 전환` 버튼 제공.
 - **중복 쓰기 방지**: `upsert_daily`, `mark_empty`는 자동 재시도하지 않음(1회만 전송).
 - **사진 초과 선택**: 최대 5장 초과 시 앞의 남은 장수만 추가하고 토스트 안내.
 - **계획 항목만 있는 상태에서 완료 클릭**: 실제 섭취 항목이 0건이면 업로드를 차단하고 안내 alert 표시.
@@ -150,7 +165,7 @@ Antigravity 프로젝트 내에서 아래 채팅방 제목 규칙으로 세션�
 | `[API]` | GAS `영양기록 API` 연동 스펙, Gemini 프롬프트/폴백, 시트 매핑 작업 | 시트 보호 규칙 필수 점검 |
 | `[Ops]` | PWA/Service Worker 캐시 버전, GitHub Pages·GAS 배포 점검 | 배포 후 `docs/status.md` 최신화 |
 
-- **`v1.3` 진행 순서(안)**:
-  1. `[API]` `garmin` 시트 TDEE 셀 조회 스펙 설계 및 GAS 반영
-  2. `[UI]` 대시보드 TDEE 자동 연동 토글/표시 및 확인 팝업 열 표기 정비(요청 시)
-  3. `[API]` + `[UI]` 주간/월간 섭취 추이 요약 조회 API 및 뷰 추가
+- **`v1.3.0` 완료 내역**:
+  1. `[API]` `gas/Code.gs` `v0.9.0`: 읽기 전용 `get_targets_and_tdee`, `get_day_status` TDEE 확장, `AL3:AS22` 동적 탐색, `'칼로리'` 탭 `Asia/Seoul` 날짜 매칭 및 수동 배포 완료
+  2. `[UI]` `index.html` `v1.3.0`: 상단 TDEE 참고 바(`진행 중` 배지 + 원탭 모드 제안), `[설정 > 목표·모드]` 목표 동기화 UI, 확인 팝업 `H~K열` 표기 정비 완료
+  3. `[Ops]` `sw.js` `nutrilog-v1.3.0` 상향 및 GitHub Pages·Google Drive·프로젝트 트래커 아카이빙 갱신 완료
