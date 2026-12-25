@@ -1,5 +1,5 @@
 /**
- * 영양기록 모바일 웹앱 백엔드 API (v0.8.7)
+ * 영양기록 모바일 웹앱 백엔드 API (v0.9.0)
  * - [프로젝트 설정 > 스크립트 속성] 등록 항목:
  *   1) SPREADSHEET_ID         : garmin 스프레드시트 ID
  *   2) API_TOKEN              : 개인 API 인증 토큰
@@ -7,6 +7,13 @@
  *   4) GEMINI_MODEL           : (선택) 미입력 시 'gemini-3.5-flash-lite' 사용
  *   5) GEMINI_FALLBACK_MODELS : (선택) 쉼표 구분 보조 모델 목록
  *                               (미입력 시 'gemini-3.6-flash,gemini-4-hydrogen')
+ *
+ * [v0.9.0 변경사항 — 가민 TDEE·3모드 목표 읽기 전용 연동]
+ * - 신규 action `get_targets_and_tdee` 추가 (읽기 전용):
+ *   1) '영양' 탭 설정 패널(AL3:AS22)에서 3모드(휴식/운동/최대 등) 목표·기준 계수를 동적 라벨 탐색으로 조회
+ *   2) '칼로리' 탭(A:D)에서 날짜별 TDEE/활동칼로리/기초대사 조회 (미존재 시 '영양' 탭 P:Q열 폴백)
+ *   3) 날짜 매칭은 모두 Asia/Seoul 타임존 기준 `Utilities.formatDate(val, 'Asia/Seoul', 'yyyy-MM-dd')`로 비교
+ * - 기존 `get_day_status` 응답 하위 호환 유지 + `tdee`, `recommendedModeName`, `recommendReason` 확장
  *
  * [v0.8.7 변경사항 — garmin '영양' 탭 개편 포맷 반영]
  * - 실제 섭취 입력 열 변경: J~M열(10~13) -> H~K열(8~11) (칼로리, 탄, 단, 지)
@@ -17,13 +24,18 @@
 
 const CONFIG = {
   SHEET_NAME: '영양',
+  CALORIES_SHEET_NAME: '칼로리',
+  SETTINGS_PANEL_RANGE: 'AL3:AS22',
   TIMEZONE: 'Asia/Seoul',
   DATE_COL: 1,          // A열: 날짜
   MODE_COL: 3,          // C열: 구분 (모드명: 휴식/운동/최대 등)
   ACTUAL_START_COL: 8,  // H열: 실제 섭취 칼로리(kcal)
   ACTUAL_NUM_COLS: 4,   // H~K열: 칼로리, 탄(g), 단(g), 지(g)
+  TDEE_COL: 16,         // P열: 가민 TDEE 수식 (읽기 폴백용)
+  TDEE_TARGET_COL: 17,  // Q열: 가민 TDEE + 비교 잉여 수식 (읽기 폴백용)
   TABLE_NUM_COLS: 18,   // A~R열: 일일 영양 테이블 전체 너비 (T~AS 인바디/설정표 보호)
   MANUAL_CLEAR_COLS: [3, 8, 9, 10, 11],
+  DEFAULT_SURPLUS_KCAL: 400,
   GEMINI_MODEL_DEFAULT: 'gemini-3.5-flash-lite',
   GEMINI_FALLBACK_DEFAULT: ['gemini-3.6-flash', 'gemini-4-hydrogen'],
   GEMINI_RETRY_DELAY_MS: 1200,
@@ -36,7 +48,7 @@ function doGet() {
     ok: true,
     data: {
       service: 'nutrition-tracker-api',
-      version: '0.8.7',
+      version: '0.9.0',
       status: 'running'
     }
   });
@@ -93,7 +105,7 @@ function doPost(e) {
         ok: true,
         data: {
           connected: true,
-          version: '0.8.7',
+          version: '0.9.0',
           sheetName: sheet.getName(),
           headerRow: table.headerRow,
           dateRowCount: table.rows.length,
@@ -106,8 +118,17 @@ function doPost(e) {
 
     if (action === 'get_day_status') {
       validateDateStr_(payload.date);
-      const sheet = getNutritionSheet_(props.spreadsheetId);
-      return jsonResponse_({ ok: true, data: handleGetDayStatus_(sheet, payload.date) });
+      const ss = SpreadsheetApp.openById(props.spreadsheetId);
+      const sheet = getNutritionSheetFromSs_(ss);
+      return jsonResponse_({ ok: true, data: handleGetDayStatus_(ss, sheet, payload.date) });
+    }
+
+    if (action === 'get_targets_and_tdee') {
+      const targetDate = payload.date ? String(payload.date).trim() : formatToday_();
+      validateDateStr_(targetDate);
+      const ss = SpreadsheetApp.openById(props.spreadsheetId);
+      const sheet = getNutritionSheetFromSs_(ss);
+      return jsonResponse_({ ok: true, data: handleGetTargetsAndTdee_(ss, sheet, targetDate) });
     }
 
     if (action === 'upsert_daily') {
@@ -135,10 +156,24 @@ function doPost(e) {
  */
 function testSetupCheck() {
   const props = getRequiredProps_();
-  const sheet = getNutritionSheet_(props.spreadsheetId);
+  const ss = SpreadsheetApp.openById(props.spreadsheetId);
+  const sheet = getNutritionSheetFromSs_(ss);
   const table = scanDateTable_(sheet);
-  Logger.log('=== v0.8.7 설정 점검 성공 ===');
+  const targets = readTargetsFromPanel_(sheet);
+  const calSheet = ss.getSheetByName(CONFIG.CALORIES_SHEET_NAME);
+  let calLatest = '탭 없음';
+  if (calSheet && calSheet.getLastRow() >= 2) {
+    const colA = calSheet.getRange(1, 1, Math.min(calSheet.getLastRow(), 10), 1).getValues();
+    for (let i = 0; i < colA.length; i++) {
+      const ds = normalizeDateCell_(colA[i][0]);
+      if (ds) { calLatest = ds; break; }
+    }
+  }
+  Logger.log('=== v0.9.0 설정 점검 성공 ===');
   Logger.log('시트명: ' + sheet.getName() + ' (날짜 행 ' + table.rows.length + '건, 실제 섭취 열: H~K열)');
+  Logger.log('설정 패널(' + CONFIG.SETTINGS_PANEL_RANGE + ') 모드 ' + targets.modes.length + '건: ' +
+    targets.modes.map(function (m) { return m.name + ' ' + m.targetKcal + 'kcal'; }).join(', '));
+  Logger.log('칼로리 탭(' + CONFIG.CALORIES_SHEET_NAME + ') 연결: ' + (calSheet ? '확인됨 (상단 날짜: ' + calLatest + ')' : '없음'));
   Logger.log('Gemini API 키 등록 여부: ' + (props.geminiApiKey ? '등록됨' : '미등록'));
   Logger.log('주 모델: ' + props.geminiModel);
   Logger.log('보조 모델: ' + props.geminiFallbackModels.join(', '));
@@ -458,34 +493,223 @@ function stripBase64Prefix_(str) {
 
 /* ==================== 시트 액션 핸들러 ==================== */
 
-function handleGetDayStatus_(sheet, dateStr) {
+function handleGetDayStatus_(ss, sheet, dateStr) {
   const table = scanDateTable_(sheet);
   const found = table.rows.find(function (r) { return r.dateStr === dateStr; });
 
+  let base;
   if (!found) {
-    return { exists: false, status: 'unrecorded', row: null, modeName: '', values: null };
+    base = { exists: false, status: 'unrecorded', row: null, modeName: '', values: null };
+  } else {
+    const modeName = String(sheet.getRange(found.row, CONFIG.MODE_COL).getValue() || '').trim();
+    const rowVals = sheet.getRange(found.row, CONFIG.ACTUAL_START_COL, 1, CONFIG.ACTUAL_NUM_COLS).getValues()[0];
+    const isAllEmpty = rowVals.every(function (v) { return v === '' || v === null; });
+
+    if (isAllEmpty) {
+      base = { exists: true, status: 'no_record', row: found.row, modeName: modeName, values: null };
+    } else {
+      base = {
+        exists: true,
+        status: 'recorded',
+        row: found.row,
+        modeName: modeName,
+        values: {
+          kcal: Number(rowVals[0]) || 0,
+          carbs: Number(rowVals[1]) || 0,
+          protein: Number(rowVals[2]) || 0,
+          fat: Number(rowVals[3]) || 0
+        }
+      };
+    }
   }
 
-  const modeName = String(sheet.getRange(found.row, CONFIG.MODE_COL).getValue() || '').trim();
-  const rowVals = sheet.getRange(found.row, CONFIG.ACTUAL_START_COL, 1, CONFIG.ACTUAL_NUM_COLS).getValues()[0];
-  const isAllEmpty = rowVals.every(function (v) { return v === '' || v === null; });
-
-  if (isAllEmpty) {
-    return { exists: true, status: 'no_record', row: found.row, modeName: modeName, values: null };
+  // 하위 호환 보호: TDEE/설정 패널 조회 중 오류가 나도 기본 시트 상태 응답은 정상 유지
+  try {
+    const targets = readTargetsFromPanel_(sheet);
+    const tdee = readGarminTdeeForDate_(ss, sheet, found ? found.row : null, dateStr, targets.surplusKcal);
+    const rec = recommendMode_(base.modeName, tdee, targets.modes);
+    base.tdee = tdee;
+    base.recommendedModeName = rec.recommendedModeName;
+    base.recommendReason = rec.recommendReason;
+  } catch (e) {
+    base.tdee = null;
+    base.recommendedModeName = base.modeName || '';
+    base.recommendReason = base.modeName ? 'sheet_mode' : '';
   }
+
+  return base;
+}
+
+function handleGetTargetsAndTdee_(ss, sheet, dateStr) {
+  const table = scanDateTable_(sheet);
+  const found = table.rows.find(function (r) { return r.dateStr === dateStr; });
+  const sheetModeName = found
+    ? String(sheet.getRange(found.row, CONFIG.MODE_COL).getValue() || '').trim()
+    : '';
+
+  const targets = readTargetsFromPanel_(sheet);
+  const tdee = readGarminTdeeForDate_(ss, sheet, found ? found.row : null, dateStr, targets.surplusKcal);
+  const rec = recommendMode_(sheetModeName, tdee, targets.modes);
 
   return {
-    exists: true,
-    status: 'recorded',
-    row: found.row,
-    modeName: modeName,
-    values: {
-      kcal: Number(rowVals[0]) || 0,
-      carbs: Number(rowVals[1]) || 0,
-      protein: Number(rowVals[2]) || 0,
-      fat: Number(rowVals[3]) || 0
-    }
+    date: dateStr,
+    targets: targets,
+    tdee: tdee,
+    sheetModeName: sheetModeName,
+    recommendedModeName: rec.recommendedModeName,
+    recommendReason: rec.recommendReason
   };
+}
+
+function readTargetsFromPanel_(sheet) {
+  const values = sheet.getRange(CONFIG.SETTINGS_PANEL_RANGE).getValues();
+  let proteinPerKg = 2.2;
+  let fatPerKg = 1.0;
+  let offsetKcal = 0;
+  let surplusKcal = CONFIG.DEFAULT_SURPLUS_KCAL;
+
+  // 라벨 문자열 기준으로 계수 셀 동적 탐색 (행/열 미세 이동 방어)
+  for (let r = 0; r < values.length; r++) {
+    for (let c = 0; c < values[r].length - 1; c++) {
+      const label = String(values[r][c] || '').replace(/\s+/g, '');
+      if (!label) continue;
+      const rightVal = parseNumOrNull_(values[r][c + 1]);
+      if (rightVal === null) continue;
+      if (label.indexOf('단백질계수') !== -1) proteinPerKg = rightVal;
+      else if (label.indexOf('지방계수') !== -1) fatPerKg = rightVal;
+      else if (label.indexOf('보정kcal') !== -1) offsetKcal = rightVal;
+      else if (label.indexOf('가민비교잉여') !== -1) surplusKcal = rightVal;
+    }
+  }
+
+  let headerIdx = -1;
+  for (let r = 0; r < values.length; r++) {
+    if (String(values[r][0] || '').trim() === '모드명') {
+      headerIdx = r;
+      break;
+    }
+  }
+
+  const modes = [];
+  if (headerIdx >= 0) {
+    for (let r = headerIdx + 1; r < values.length; r++) {
+      const row = values[r];
+      const name = String(row[0] || '').trim();
+      if (!name) continue;
+      if (/^[①②③④⑤⑥⑦⑧⑨⑩📋]/.test(name)) break;
+
+      const weightKg = parseNumOrNull_(row[1]);
+      const baseKcal = parseNumOrNull_(row[2]);
+      if (baseKcal === null || baseKcal <= 0) continue;
+
+      const calcProtein = parseNumOrNull_(row[3]);
+      const calcFat = parseNumOrNull_(row[4]);
+      const appliedProtein = parseNumOrNull_(row[5]);
+      const appliedFat = parseNumOrNull_(row[6]);
+      const appliedCarbs = parseNumOrNull_(row[7]);
+
+      const targetKcal = Math.round(baseKcal + offsetKcal);
+      const proteinG = round1_(appliedProtein !== null ? appliedProtein : (calcProtein !== null ? calcProtein : 0));
+      const fatG = round1_(appliedFat !== null ? appliedFat : (calcFat !== null ? calcFat : 0));
+      const carbsG = round1_(
+        appliedCarbs !== null
+          ? appliedCarbs
+          : Math.max(0, (targetKcal - (proteinG * 4 + fatG * 9)) / 4)
+      );
+
+      modes.push({
+        name: name,
+        weightKg: weightKg !== null ? round1_(weightKg) : null,
+        targetKcal: targetKcal,
+        carbsG: carbsG,
+        proteinG: proteinG,
+        fatG: fatG
+      });
+    }
+  }
+
+  const weightKg = modes.length > 0 && modes[0].weightKg !== null ? modes[0].weightKg : null;
+  return {
+    weightKg: weightKg,
+    proteinPerKg: round1_(proteinPerKg),
+    fatPerKg: round1_(fatPerKg),
+    offsetKcal: Math.round(offsetKcal),
+    surplusKcal: Math.round(surplusKcal),
+    modes: modes
+  };
+}
+
+function readGarminTdeeForDate_(ss, nutritionSheet, nutritionRow, dateStr, surplusKcal) {
+  const surplus = Number(surplusKcal) || 0;
+
+  // 1순위: '칼로리' 탭(A: 날짜, B: 총칼로리, C: 활동칼로리, D: 기초대사) 직접 조회
+  const calSheet = ss.getSheetByName(CONFIG.CALORIES_SHEET_NAME);
+  if (calSheet) {
+    const lastRow = calSheet.getLastRow();
+    if (lastRow >= 1) {
+      const vals = calSheet.getRange(1, 1, lastRow, 4).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        const rowDate = normalizeDateCell_(vals[i][0]);
+        if (rowDate !== dateStr) continue;
+
+        const totalKcal = parseNumOrNull_(vals[i][1]);
+        if (totalKcal !== null && totalKcal > 0) {
+          const activeKcal = parseNumOrNull_(vals[i][2]);
+          const bmrKcal = parseNumOrNull_(vals[i][3]);
+          return {
+            source: 'calories_sheet',
+            totalKcal: Math.round(totalKcal),
+            activeKcal: activeKcal !== null ? Math.round(activeKcal) : null,
+            bmrKcal: bmrKcal !== null ? Math.round(bmrKcal) : null,
+            surplusKcal: Math.round(surplus),
+            targetWithSurplus: Math.round(totalKcal + surplus)
+          };
+        }
+        break;
+      }
+    }
+  }
+
+  // 2순위 폴백: '영양' 탭 P열(TDEE), Q열(+잉여) 수식 결과 읽기 전용 조회
+  if (nutritionRow) {
+    const pq = nutritionSheet.getRange(nutritionRow, CONFIG.TDEE_COL, 1, 2).getValues()[0];
+    const pVal = parseNumOrNull_(pq[0]);
+    if (pVal !== null && pVal > 0) {
+      const qVal = parseNumOrNull_(pq[1]);
+      return {
+        source: 'nutrition_sheet',
+        totalKcal: Math.round(pVal),
+        activeKcal: null,
+        bmrKcal: null,
+        surplusKcal: Math.round(surplus),
+        targetWithSurplus: qVal !== null ? Math.round(qVal) : Math.round(pVal + surplus)
+      };
+    }
+  }
+
+  return null;
+}
+
+function recommendMode_(sheetModeName, tdee, modes) {
+  if (sheetModeName) {
+    return { recommendedModeName: sheetModeName, recommendReason: 'sheet_mode' };
+  }
+  if (tdee && tdee.targetWithSurplus > 0 && Array.isArray(modes) && modes.length > 0) {
+    let best = null;
+    let bestDiff = Infinity;
+    for (let i = 0; i < modes.length; i++) {
+      const m = modes[i];
+      const diff = Math.abs((Number(m.targetKcal) || 0) - tdee.targetWithSurplus);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = m;
+      }
+    }
+    if (best) {
+      return { recommendedModeName: best.name, recommendReason: 'tdee_match' };
+    }
+  }
+  return { recommendedModeName: '', recommendReason: '' };
 }
 
 function handleUpsertDaily_(sheet, payload) {
@@ -657,9 +881,26 @@ function getRequiredProps_() {
 
 function getNutritionSheet_(spreadsheetId) {
   const ss = SpreadsheetApp.openById(spreadsheetId);
+  return getNutritionSheetFromSs_(ss);
+}
+
+function getNutritionSheetFromSs_(ss) {
   const sheet = ss.getSheetByName(CONFIG.SHEET_NAME);
   if (!sheet) throw new Error("스프레드시트에서 '" + CONFIG.SHEET_NAME + "' 탭을 찾을 수 없습니다.");
   return sheet;
+}
+
+function parseNumOrNull_(val) {
+  if (val === '' || val === null || val === undefined || typeof val === 'boolean') return null;
+  if (typeof val === 'number') return isFinite(val) ? val : null;
+  const cleaned = String(val).replace(/[,+\s]/g, '');
+  if (!cleaned) return null;
+  const num = Number(cleaned);
+  return isFinite(num) ? num : null;
+}
+
+function formatToday_() {
+  return Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd');
 }
 
 function normalizeDateCell_(val) {

@@ -131,6 +131,23 @@
       transition:transform var(--dur-press) var(--ease-out), color var(--dur-ui) ease;
     }
 
+    .tdee-strip {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      margin:-6px 0 14px; padding:8px 10px; border-radius:10px;
+      background:var(--surface-subtle); font-size:12px; font-weight:600; color:var(--ink-secondary);
+    }
+    .tdee-left { display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; line-height:1.35; }
+    .tdee-live-pill {
+      font-size:10.5px; font-weight:700; color:var(--warn); background:var(--warn-soft);
+      padding:1px 6px; border-radius:999px; white-space:nowrap;
+    }
+    .btn-tdee-apply {
+      flex-shrink:0; min-height:30px; padding:4px 10px; border-radius:8px;
+      background:var(--ink); color:#FFFFFF; font-size:11.5px; font-weight:700; white-space:nowrap;
+      transition:transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease;
+    }
+    .btn-tdee-apply:active { transform:scale(0.95); }
+
     .kcal-hero-top { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:10px; }
     .kcal-label { font-size:12px; font-weight:600; color:var(--ink-muted); margin-bottom:2px; }
     .kcal-figure { display:flex; align-items:baseline; gap:5px; line-height:1.05; }
@@ -415,7 +432,7 @@
     <header class="app-header">
       <div class="brand">
         <h1>영양기록</h1>
-        <span class="ver-tag tabular">v1.2.7</span>
+        <span class="ver-tag tabular">v1.3.0</span>
       </div>
       <div class="header-actions">
         <button id="btnRefreshSheet" class="icon-circle-btn" type="button" aria-label="시트 상태 새로고침" title="시트 상태 새로고침">
@@ -450,6 +467,11 @@
       <div class="mode-bar">
         <div id="modeChips" class="mode-scroll" role="tablist" aria-label="목표 모드"></div>
         <button id="btnQuickModeEdit" class="mode-edit-link" type="button">편집</button>
+      </div>
+
+      <div id="tdeeStrip" class="tdee-strip tabular" style="display:none;" aria-live="polite">
+        <div id="tdeeInfoText" class="tdee-left"></div>
+        <button id="btnApplyRecommendedMode" type="button" class="btn-tdee-apply" style="display:none;"></button>
       </div>
 
       <div class="kcal-hero-top">
@@ -773,6 +795,17 @@
 
       <div id="setPaneModes">
         <div class="manage-card">
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">시트 목표 모드 연동 (읽기 전용)</div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-bottom:10px;">garmin 시트 '영양' 탭 설정 패널(AL3:AS22)의 모드 목표와 기준 계수를 불러옵니다.</div>
+          <button id="btnSyncTargetsFromSheet" type="button" class="btn-outline" style="width:100%;">시트에서 목표·계수 불러오기</button>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;">
+            <input id="chkAutoSyncTargets" type="checkbox" style="width:18px;height:18px;accent-color:var(--ink);" />
+            <span>앱 열 때 시트 목표 자동 동기화</span>
+          </label>
+          <div id="targetSyncNote" style="font-size:12px;color:var(--ink-muted);margin-top:6px;line-height:1.4;"></div>
+        </div>
+
+        <div class="manage-card">
           <div style="font-size:13.5px;font-weight:800;margin-bottom:10px;">체중 및 탄단지 기준 계수</div>
           <div class="grid-3">
             <div><label for="setWeight">체중 (kg)</label><input id="setWeight" type="number" step="0.1" min="20" class="tabular" /></div>
@@ -936,7 +969,8 @@
       modalMealType: 'breakfast', editingItemId: null,
       selectedPresets: [], presetFilterCat: 'all',
       editingModeId: null, editingPresetId: null,
-      foodPhotos: [], labelPhotos: [], labelResults: []
+      foodPhotos: [], labelPhotos: [], labelResults: [],
+      sheetTdee: null, sheetRecommendedMode: '', sheetRecommendReason: ''
     };
 
     function getTodayStr() {
@@ -965,6 +999,7 @@
       const s = loadJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
       if (!Array.isArray(s.modes) || !s.modes.length) s.modes = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.modes));
       if (!s.modes.some((m) => m.id === s.activeModeId)) s.activeModeId = s.modes[0].id;
+      s.autoSyncTargets = Boolean(s.autoSyncTargets);
       return s;
     }
     function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
@@ -1032,9 +1067,54 @@
       $('dateInput').value = state.date;
       $('dateDisplayText').innerHTML = formatKoreanDate(state.date);
       renderModeChips();
+      renderTdeeStrip();
       renderDashboard();
       renderMealSections();
       renderVirtualDashboard();
+    }
+    function renderTdeeStrip() {
+      const strip = $('tdeeStrip');
+      const infoEl = $('tdeeInfoText');
+      const btn = $('btnApplyRecommendedMode');
+      if (!strip || !infoEl || !btn) return;
+
+      const tdee = state.sheetTdee;
+      const recName = String(state.sheetRecommendedMode || '').trim();
+      if (!tdee && !recName) {
+        strip.style.display = 'none';
+        btn.style.display = 'none';
+        return;
+      }
+
+      const isToday = state.date === getTodayStr();
+      const parts = [];
+      if (tdee && tdee.totalKcal > 0) {
+        const activeTxt = (tdee.activeKcal !== null && tdee.activeKcal !== undefined)
+          ? ` (활동 ${Math.round(tdee.activeKcal).toLocaleString()})`
+          : '';
+        const targetTxt = (tdee.targetWithSurplus !== null && tdee.targetWithSurplus !== undefined && tdee.targetWithSurplus > 0)
+          ? ` · 기준 ${Math.round(tdee.targetWithSurplus).toLocaleString()}`
+          : '';
+        parts.push(`<span>가민 TDEE <strong>${Math.round(tdee.totalKcal).toLocaleString()}</strong>${activeTxt}${targetTxt}</span>`);
+        if (isToday) parts.push('<span class="tdee-live-pill">진행 중</span>');
+      } else if (recName) {
+        parts.push(`<span>시트 지정 모드: <strong>${escapeHtml(recName)}</strong></span>`);
+      }
+
+      infoEl.innerHTML = parts.join('');
+      strip.style.display = 'flex';
+
+      const active = getActiveModeForDay(state.date);
+      const matched = recName ? state.settings.modes.find((m) => String(m.name || '').trim() === recName) : null;
+      if (matched && matched.id !== active.id) {
+        const prefix = state.sheetRecommendReason === 'sheet_mode' ? '시트' : '추천';
+        btn.textContent = `${prefix} '${matched.name}' 적용`;
+        btn.dataset.applyModeId = matched.id;
+        btn.style.display = 'inline-flex';
+      } else {
+        btn.style.display = 'none';
+        btn.dataset.applyModeId = '';
+      }
     }
     function renderModeChips() {
       const active = getActiveModeForDay(state.date);
@@ -1229,7 +1309,7 @@
     async function callGas(action, payload = {}, timeoutMs = 120000) {
       const { gasUrl, apiToken } = state.api;
       if (!gasUrl || !apiToken) { openSettingsModal('api'); throw new Error('먼저 [설정 > 시트·AI연동]에서 GAS URL과 API 토큰을 저장해 주세요.'); }
-      const canRetryNet = ['analyze_food', 'ping', 'get_day_status'].includes(action);
+      const canRetryNet = ['analyze_food', 'ping', 'get_day_status', 'get_targets_and_tdee'].includes(action);
       const maxAttempts = canRetryNet ? 2 : 1;
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         const ctrl = new AbortController();
@@ -1255,10 +1335,20 @@
       }
     }
     async function fetchSheetStatus() {
+      state.sheetTdee = null;
+      state.sheetRecommendedMode = '';
+      state.sheetRecommendReason = '';
+      renderTdeeStrip();
       if (!state.api.gasUrl || !state.api.apiToken) { setSheetBadge('unrecorded', '설정에서 GAS URL을 등록하세요'); return; }
+      const reqDate = state.date;
       setActionLoading(true);
       try {
-        const data = await callGas('get_day_status', { date: state.date });
+        const data = await callGas('get_day_status', { date: reqDate });
+        if (state.date !== reqDate) return;
+        state.sheetTdee = data.tdee || null;
+        state.sheetRecommendedMode = data.recommendedModeName || '';
+        state.sheetRecommendReason = data.recommendReason || '';
+        renderTdeeStrip();
         if (data.status === 'recorded' && data.values) {
           const v = data.values;
           const modePrefix = data.modeName ? `[${data.modeName}] ` : '';
@@ -1269,6 +1359,79 @@
         } else setSheetBadge('unrecorded', '시트에 아직 기록되지 않은 날짜');
       } catch (err) { setSheetBadge('error', err.message); }
       finally { setActionLoading(false); }
+    }
+    function resolveSheetModeId(name, existingModes, usedIds, idx) {
+      const clean = String(name || '').trim();
+      const matched = existingModes.find((m) => String(m.name || '').trim() === clean && !usedIds.has(m.id));
+      if (matched) return matched.id;
+      const defaultMap = { '휴식': 'rest', '운동': 'workout', '최대': 'max' };
+      const mapped = defaultMap[clean];
+      if (mapped && !usedIds.has(mapped)) return mapped;
+      let candidate = `mode_sheet_${idx}`;
+      while (usedIds.has(candidate)) candidate += '_x';
+      return candidate;
+    }
+    async function syncTargetsFromSheet(silent = false) {
+      if (!state.api.gasUrl || !state.api.apiToken) {
+        if (!silent) showToast('먼저 [설정 > 시트·AI연동]에서 GAS URL을 등록해 주세요.');
+        return false;
+      }
+      const noteEl = $('targetSyncNote');
+      try {
+        const data = await callGas('get_targets_and_tdee', { date: state.date });
+        state.sheetTdee = data.tdee || null;
+        state.sheetRecommendedMode = data.recommendedModeName || '';
+        state.sheetRecommendReason = data.recommendReason || '';
+
+        const t = data.targets;
+        if (!t || !Array.isArray(t.modes) || !t.modes.length) {
+          throw new Error("시트 설정 패널(AL3:AS22)에서 목표 모드를 찾지 못했습니다. GAS가 v0.9.0으로 배포되었는지 확인해 주세요.");
+        }
+
+        const usedIds = new Set();
+        const mergedModes = t.modes.map((sm, idx) => {
+          const id = resolveSheetModeId(sm.name, state.settings.modes, usedIds, idx);
+          usedIds.add(id);
+          return {
+            id,
+            name: String(sm.name).trim(),
+            targetKcal: Math.round(Number(sm.targetKcal) || 0),
+            carbsG: round1(Number(sm.carbsG) || 0),
+            proteinG: round1(Number(sm.proteinG) || 0),
+            fatG: round1(Number(sm.fatG) || 0)
+          };
+        });
+
+        if (isFinite(t.weightKg) && t.weightKg > 0) state.settings.weightKg = round1(t.weightKg);
+        if (isFinite(t.proteinPerKg) && t.proteinPerKg > 0) state.settings.proteinPerKg = round1(t.proteinPerKg);
+        if (isFinite(t.fatPerKg) && t.fatPerKg > 0) state.settings.fatPerKg = round1(t.fatPerKg);
+        state.settings.modes = mergedModes;
+        if (!mergedModes.some((m) => m.id === state.settings.activeModeId)) {
+          state.settings.activeModeId = mergedModes[0].id;
+        }
+        saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+
+        $('setWeight').value = state.settings.weightKg;
+        $('setProteinCoeff').value = state.settings.proteinPerKg;
+        $('setFatCoeff').value = state.settings.fatPerKg;
+        renderModesManageList();
+        renderAll();
+
+        const summary = mergedModes.map((m) => `${m.name} ${m.targetKcal.toLocaleString()}`).join(' / ');
+        if (noteEl) {
+          noteEl.style.color = 'var(--complete-ink)';
+          noteEl.textContent = `동기화 완료 (${mergedModes.length}모드): ${summary}`;
+        }
+        if (!silent) showToast(`시트 목표 ${mergedModes.length}개 동기화 완료`);
+        return true;
+      } catch (err) {
+        if (noteEl && !silent) {
+          noteEl.style.color = 'var(--danger-ink)';
+          noteEl.textContent = `불러오기 실패: ${err.message}`;
+        }
+        if (!silent) showToast('시트 목표 동기화 실패');
+        return false;
+      }
     }
 
     function renderFoodPhotoGrid() {
@@ -1553,7 +1716,9 @@
       $('setWeight').value = state.settings.weightKg;
       $('setProteinCoeff').value = state.settings.proteinPerKg;
       $('setFatCoeff').value = state.settings.fatPerKg;
+      $('chkAutoSyncTargets').checked = Boolean(state.settings.autoSyncTargets);
       $('chkRecalcAllModes').checked = false;
+      $('targetSyncNote').textContent = '';
       $('gasUrl').value = state.api.gasUrl || '';
       $('apiToken').value = state.api.apiToken || '';
       $('apiTestResult').textContent = '';
@@ -1668,6 +1833,30 @@
       renderAll();
       const mode = getActiveModeForDay(state.date);
       showToast(`${mode.name} 모드 적용 (${Math.round(mode.targetKcal).toLocaleString()} kcal)`);
+    });
+    $('btnApplyRecommendedMode').addEventListener('click', (e) => {
+      const id = e.currentTarget.dataset.applyModeId;
+      if (!id || !state.settings.modes.some((m) => m.id === id)) return;
+      state.settings.activeModeId = id; saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+      ensureDayLog(state.date).modeId = id; saveJson(STORAGE_KEYS.LOGS, state.logs);
+      renderAll();
+      const mode = getActiveModeForDay(state.date);
+      showToast(`${mode.name} 모드 적용 (${Math.round(mode.targetKcal).toLocaleString()} kcal)`);
+    });
+    $('btnSyncTargetsFromSheet').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = '시트 목표 불러오는 중...';
+      try { await syncTargetsFromSheet(false); }
+      finally {
+        btn.disabled = false;
+        btn.textContent = '시트에서 목표·계수 불러오기';
+      }
+    });
+    $('chkAutoSyncTargets').addEventListener('change', (e) => {
+      state.settings.autoSyncTargets = Boolean(e.target.checked);
+      saveJson(STORAGE_KEYS.SETTINGS, state.settings);
+      showToast(state.settings.autoSyncTargets ? '앱 실행 시 목표 자동 동기화 켜짐' : '앱 실행 시 목표 자동 동기화 꺼짐');
     });
     $('btnQuickModeEdit').addEventListener('click', () => openSettingsModal('modes'));
     $('btnOpenSettings').addEventListener('click', () => openSettingsModal('modes'));
@@ -2223,7 +2412,7 @@
       const t = calcTotals(actualItems);
       const payload = { date: state.date, modeName, kcal: Math.round(t.kcal), carbs: round1(t.carbs), protein: round1(t.protein), fat: round1(t.fat) };
       const planNotice = planCount > 0 ? `\n\n※ '계획' 항목 ${planCount}건은 시트 업로드에서 제외됩니다.` : '';
-      if (!confirm(`[${payload.date}] 하루 실제 섭취 합계를 garmin 시트 '영양' 탭에 업로드할까요?\n\n• 모드 (C열): ${payload.modeName || '-'}\n• 총 칼로리 (J열): ${payload.kcal.toLocaleString()} kcal\n• 탄수화물 (K열): ${payload.carbs} g\n• 단백질 (L열): ${payload.protein} g\n• 지방 (M열): ${payload.fat} g${planNotice}`)) return;
+      if (!confirm(`[${payload.date}] 하루 실제 섭취 합계를 garmin 시트 '영양' 탭에 업로드할까요?\n\n• 모드 (C열): ${payload.modeName || '-'}\n• 총 칼로리 (H열): ${payload.kcal.toLocaleString()} kcal\n• 탄수화물 (I열): ${payload.carbs} g\n• 단백질 (J열): ${payload.protein} g\n• 지방 (K열): ${payload.fat} g${planNotice}`)) return;
       setActionLoading(true);
       try {
         const res = await callGas('upsert_daily', payload);
@@ -2235,7 +2424,7 @@
       finally { setActionLoading(false); }
     });
     $('btnNoRecord').addEventListener('click', async () => {
-      if (!confirm(`[${state.date}]을 '기록 없음'으로 처리할까요?\n\nA열에 날짜만 유지하고 J~M열을 완전 공란으로 비워 시트 평균 계산에서 자동 제외됩니다.`)) return;
+      if (!confirm(`[${state.date}]을 '기록 없음'으로 처리할까요?\n\nA열에 날짜만 유지하고 H~K열을 완전 공란으로 비워 시트 평균 계산에서 자동 제외됩니다.`)) return;
       setActionLoading(true);
       try {
         const res = await callGas('mark_empty', { date: state.date });
@@ -2247,6 +2436,9 @@
 
     renderAll();
     fetchSheetStatus();
+    if (state.settings.autoSyncTargets && state.api.gasUrl && state.api.apiToken) {
+      syncTargetsFromSheet(true);
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

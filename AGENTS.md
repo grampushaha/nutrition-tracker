@@ -6,11 +6,11 @@
 - **한 줄 목적**: 개인 1인의 일일 칼로리·탄단지 섭취를 프리셋·AI(사진/성분표/텍스트)·직접입력으로 빠르게 기록하고 Google Sheets(`garmin` 시트)와 동기화하는 모바일 전용 PWA 웹앱
 - **배포 URL**: https://grampushaha.github.io/nutrition-tracker/
 - **GitHub 저장소**: https://github.com/grampushaha/nutrition-tracker
-- **현재 버전**: 프론트엔드 `v1.2.7` / GAS 백엔드(`영양기록 API`) `v0.8.7`
+- **현재 버전**: 프론트엔드 `v1.3.0` / GAS 백엔드(`영양기록 API`) `v0.9.0`
 - **기술 스택**:
   - Frontend: 단일 파일 `index.html` + `manifest.json` + `sw.js` + 아이콘(`icon-192.png`, `icon-512.png`) — Vanilla HTML/CSS/JS, Pretendard Variable(`v1.3.9` CDN), 커스텀 인라인 SVG, **빌드 도구 없음**
-  - Backend: Google Apps Script Web App (`영양기록 API`, 현재 최신 `v0.8.7`, 소스는 `gas/Code.gs`에서 추적하며 배포는 Apps Script 에디터에서 수동 수행)
-  - Database / Storage: 브라우저 `localStorage` + Google Sheets (`garmin` 스프레드시트 → `'영양'` 탭)
+  - Backend: Google Apps Script Web App (`영양기록 API`, 현재 최신 `v0.9.0`, 소스는 `gas/Code.gs`에서 추적하며 배포는 Apps Script 에디터에서 수동 수행)
+  - Database / Storage: 브라우저 `localStorage` + Google Sheets (`garmin` 스프레드시트 → `'영양'` 탭 + `'칼로리'` 탭 읽기 전용)
   - AI Engine: Google Gemini API (`v1beta`, JSON Schema 강제, 폴백 순서: `gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-4-hydrogen`)
 
 ## 2. Core Reference Docs
@@ -51,15 +51,16 @@
 - 새 필드 추가 시 반드시 기존 저장 데이터를 읽어 기본값으로 보완하는 마이그레이션/폴백을 둔다.
 
 ### 4.3 UI 문구 및 기존 코드 보호
-- `index.html`의 **확인 팝업(`confirm`) 안내 문구(열 이름 표기 등)** 는 별도 명시적 요청이 없는 한 임의로 수정하지 않는다.
-  - 참고: 현재 `index.html`의 `btnCompleteDay`·`btnNoRecord` 확인 팝업에는 기존 표기(`J~M열`)가 남아 있으나, GAS `v0.8.7` 실제 기록 열은 `H~K열`이다. 사용자가 수정을 요청하기 전까지 문구를 임의로 고치지 않는다.
+- `index.html`의 **확인 팝업(`confirm`) 안내 문구(열 이름 표기 등)** 는 별도 명시적 요청이 없는 한 임의로 수정하지 않는다. (`v1.3.0`에서 `H~K열` 표기로 정비 완료)
 - 명시적 요청 없이 정상 작동 중인 파일, 단일 파일 구조, 기존 DOM ID·CSS 토큰을 임의로 리팩토링하지 않는다.
 - 프레임워크(React/Vite 등)나 빌드 도구를 임의로 도입하지 않는다.
 
-### 4.4 Google Sheets (`garmin` 시트 → `'영양'` 탭 · GAS `v0.8.7`) 보호 규칙
+### 4.4 Google Sheets (`garmin` 시트 → `'영양'`·`'칼로리'` 탭 · GAS `v0.9.0`) 보호 규칙
 - **수식 열 덮어쓰기 절대 금지**: `D~G열`(4~7: 목표 달성률), `L~O열`(12~15: 모드 목표 자동), `P~R열`(16~18: 가민 TDEE 비교).
+- **보호 영역 읽기 전용**: `T~AS열`(20~45: 인바디·설정 패널 `AL3:AS22`·목표 변경 이력) 및 `'칼로리'` 탭은 **읽기 전용**으로만 조회한다.
 - **전체 행 삽입(`insertRow`) 금지**: 우측 `T~AS열`(20~45: 인바디 기록 및 목표 모드 설정표) 보호를 위해 신규 날짜 행 추가 시 반드시 **`A~R열`(18열) 범위만 셀 단위(`insertCells`)** 로 처리한다.
 - **초기화(`mark_empty`) 허용 열 제한**: `[3, 8, 9, 10, 11]` (`C`, `H`, `I`, `J`, `K`열)만 허용한다.
+- **날짜 매칭 타임존 규칙**: `'영양'`·`'칼로리'` 탭 `Date` 객체 비교 시 반드시 `Utilities.formatDate(val, 'Asia/Seoul', 'yyyy-MM-dd')` 기준으로 매칭한다.
 - `'계획(plan)'` 카테고리 항목은 가상 시뮬레이션 전용이며 시트 업로드(`upsert_daily`) 합계에서 반드시 제외한다.
 
 ### 4.5 Antigravity 워크스페이스 & 문서 규칙

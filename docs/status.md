@@ -1,18 +1,18 @@
 # Project Status & Changelog — 영양기록 (NutriLog)
 
-- **현재 버전**: 프론트엔드 `v1.2.7` / GAS 백엔드(`영양기록 API`) `v0.8.7`
-- **현재 루틴 단계**: 3단계 (Gemini → Antigravity 이관 및 기준 문서 4종 구축 완료)
-- **최종 업데이트 일자**: 2026-12-24
+- **현재 버전**: 프론트엔드 `v1.3.0` / GAS 백엔드(`영양기록 API`) `v0.9.0`
+- **현재 루틴 단계**: 5단계 (`v1.3.0` 가민 TDEE·3모드 목표 연동 구현 및 로컬 검증 완료)
+- **최종 업데이트 일자**: 2026-12-26
 
 ---
 
 ## 운영 환경 요약
 
 - **앱 배포 URL**: https://grampushaha.github.io/nutrition-tracker/
-- **GitHub 저장소**: https://github.com/grampushaha/nutrition-tracker (`main` 브랜치 최신 커밋: `d4e4d75`, 2026-12-22)
-- **SW 캐시 버전**: `nutrilog-v1.2.7` ([sw.js](../sw.js))
-- **백엔드 배포**: Google Apps Script `영양기록 API` (`v0.8.7`, 에디터에서 수동 `배포 관리 > 새 버전 배포`)
-- **연동 시트**: `garmin` 스프레드시트 → `'영양'` 탭 (`H~K열` 실제 섭취, `D~G`/`L~O`/`P~R` 수식 보호, `T~AS` 우측 표 보호)
+- **GitHub 저장소**: https://github.com/grampushaha/nutrition-tracker
+- **SW 캐시 버전**: `nutrilog-v1.3.0` ([sw.js](../sw.js))
+- **백엔드 배포**: Google Apps Script `영양기록 API` (`v0.9.0`, `testSetupCheck()` 검증 및 수동 새 버전 배포 완료)
+- **연동 시트**: `garmin` 스프레드시트 → `'영양'` 탭 (`H~K열` 실제 섭취, `D~G`/`L~O`/`P~R` 수식 보호, `T~AS`·`'칼로리'` 탭 읽기 전용)
 - **AI 엔진**: Google Gemini API `v1beta` (폴백: `gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-4-hydrogen`)
 
 ---
@@ -34,27 +34,32 @@
 ### Antigravity 이관 (`2026-12-24`)
 - [x] GitHub 저장소(`nutrition-tracker`) 로컬 루트 클론 및 실제 코드 점검 (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`)
 - [x] 프로젝트 기준 문서 4종 작성: `AGENTS.md`, `docs/PRD.md`, `docs/architecture.md`, `docs/status.md` (`02b4222` 커밋·푸시 완료)
-- [x] GAS 백엔드 `v0.8.7` 소스 파일(`gas/Code.gs`) Git 저장소 편입 및 관련 문서(`AGENTS.md`, `docs/architecture.md`, `docs/status.md`) 최신화
+- [x] GAS 백엔드 `v0.8.7` 소스 파일(`gas/Code.gs`) Git 저장소 편입 및 관련 문서(`AGENTS.md`, `docs/architecture.md`, `docs/status.md`) 최신화 (`cdf8c65`)
+
+### `v1.3.0` 가민 TDEE·3모드 목표 연동 고도화 (`2026-12-26`)
+- [x] `gas/Code.gs` (`v0.9.0`): 읽기 전용 `get_targets_and_tdee` action 추가, `get_day_status` TDEE/추천 모드 확장, `AL3:AS22` 동적 라벨 탐색, `'칼로리'` 탭 `Asia/Seoul` 타임존 정규화 날짜 매칭(미존재 시 `'영양'` `P:Q` 폴백), `testSetupCheck()` 보강
+- [x] `index.html` (`v1.3.0`): 상단 대시보드 가민 TDEE 참고 바(`진행 중` 배지 + 원탭 모드 적용 버튼), `[설정 > 목표·모드]` 수동 동기화 버튼 및 `앱 열 때 자동 동기화` 토글(`autoSyncTargets`, 기본 `false`), `confirm()` 구버전 열 표기(`J~M열`) → `H~K열` 수정
+- [x] `sw.js`: `CACHE_NAME`을 `nutrilog-v1.3.0`으로 상향
+- [x] `AGENTS.md`, `docs/architecture.md`, `docs/status.md` 최신화
+- [x] GAS `v0.9.0` Apps Script `testSetupCheck()` 검증(날짜 행 50건, `AL3:AS22` 3모드, `'칼로리'` 탭 `2026-12-25`) 및 수동 새 버전 배포 완료
 
 ---
 
 ## 진행 중인 작업 (In Progress)
 
-- [ ] 없음 (기준 문서 4종 및 `gas/Code.gs` 반영 완료)
+- [ ] 없음 (`v1.3.0` 프론트엔드 GitHub Pages 배포 반영 완료)
 
 ---
 
 ## 차기 예정 작업 (Next Up)
 
-- [ ] `[Docs]` 대화창 Pin 고정 확인 (기능 수정은 `[UI]`/`[API]`/`[Ops]` 새 대화로 분리)
+- [ ] 모바일 PWA에서 `v1.3.0` 업데이트 확인 및 `[설정 > 목표·모드]` → `시트에서 목표·계수 불러오기` 실연동 확인
 
 ---
 
-## v1.3 백로그 (차기 고도화 후보)
+## 제외 / 보류 항목
 
-- [ ] `garmin` 시트 운동 소모 칼로리(TDEE) 목표 자동 연동
-- [ ] 주간/월간 섭취 추이 요약 뷰
-- [ ] (선택 검토) `index.html` 확인 팝업 열 이름 표기(`J~M열` → `H~K열`) 정비 여부 사용자 확인 (별도 요청 전까지 현행 유지)
+- ~~주간/월간 섭취 추이 요약 뷰~~ (시트 대시보드에서 이미 제공되므로 앱 구현 제외)
 
 ---
 
@@ -66,3 +71,4 @@
 - **Google Sheets `A~R` 셀 단위 삽입(`insertCells`)**: 우측 `T~AS` 인바디·모드 설정표의 행 밀림을 방지하기 위해 `insertRow`를 전면 금지하고 초기화 열도 `[3, 8, 9, 10, 11]`로 제한한다.
 - **Gemini `v1beta` 3단계 모델 폴백**: `gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-4-hydrogen` 순으로 JSON Schema 강제 출력을 호출해 안정성과 비용을 균형 있게 유지한다.
 - **`POST text/plain` + GAS 수동 배포**: 브라우저 CORS 프리플라이트를 회피하고, 시크릿 키(`SPREADSHEET_ID`, `API_TOKEN`, `GEMINI_API_KEY`)는 GAS 스크립트 속성에 격리한다.
+- **TDEE 기반 모드 원탭 제안 (자동 전환 금지)**: 당일 가민 TDEE는 진행 중 값이므로 낮에 휴식 모드로 강제 변경되는 것을 방지하기 위해 원탭 적용 버튼과 오늘 날짜 `진행 중` 배지로만 제안한다.
