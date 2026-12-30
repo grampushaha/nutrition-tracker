@@ -6,7 +6,7 @@
 - **한 줄 목적**: 개인 1인의 일일 칼로리·탄단지 섭취를 프리셋·AI(사진/성분표/텍스트)·직접입력으로 빠르게 기록하고 Google Sheets(`garmin` 시트)와 동기화하는 모바일 전용 PWA 웹앱
 - **배포 URL**: https://grampushaha.github.io/nutrition-tracker/
 - **GitHub 저장소**: https://github.com/grampushaha/nutrition-tracker
-- **현재 버전**: 프론트엔드 `v1.3.1` / GAS 백엔드(`영양기록 API`) `v0.9.0`
+- **현재 버전**: 프론트엔드 `v1.3.2` / GAS 백엔드(`영양기록 API`) `v0.9.0`
 - **기술 스택**:
   - Frontend: 단일 파일 `index.html` + `manifest.json` + `sw.js` + 아이콘(`icon-192.png`, `icon-512.png`) — Vanilla HTML/CSS/JS, Pretendard Variable(`v1.3.9` CDN), 커스텀 인라인 SVG, **빌드 도구 없음**
   - Backend: Google Apps Script Web App (`영양기록 API`, 현재 최신 `v0.9.0`, 소스는 `gas/Code.gs`에서 추적하며 배포는 Apps Script 에디터에서 수동 수행)

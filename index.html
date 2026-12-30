@@ -449,7 +449,7 @@
     <header class="app-header">
       <div class="brand">
         <h1>영양기록</h1>
-        <span class="ver-tag tabular">v1.3.1</span>
+        <span class="ver-tag tabular">v1.3.2</span>
       </div>
       <div class="header-actions">
         <button id="btnRefreshSheet" class="icon-circle-btn" type="button" aria-label="시트 상태 새로고침" title="시트 상태 새로고침">
@@ -774,6 +774,16 @@
 
         <form id="manualForm" style="display:none;flex-direction:column;gap:10px;">
           <div><label for="mName">음식명</label><input id="mName" type="text" placeholder="예: 닭가슴살 150g" required /></div>
+          <div id="editMultBox" style="display:none;">
+            <label for="mMultInput">섭취 배수</label>
+            <div id="editMultBar" class="sel-mult-bar" style="margin:0;">
+              <button type="button" class="mult-btn tabular" data-edit-mult="0.5">0.5x</button>
+              <button type="button" class="mult-btn tabular active" data-edit-mult="1">1x</button>
+              <button type="button" class="mult-btn tabular" data-edit-mult="1.5">1.5x</button>
+              <button type="button" class="mult-btn tabular" data-edit-mult="2">2x</button>
+              <input id="mMultInput" type="number" step="any" min="0.1" value="1" class="sel-mult-input tabular" aria-label="섭취 배수 직접 입력" />
+            </div>
+          </div>
           <div class="grid-3">
             <div><label for="mCarbs">탄수화물 (g)</label><input id="mCarbs" type="number" step="0.1" min="0" placeholder="0" class="tabular" required /></div>
             <div><label for="mProtein">단백질 (g)</label><input id="mProtein" type="number" step="0.1" min="0" placeholder="0" class="tabular" required /></div>
@@ -985,7 +995,7 @@
       settings: loadSettings(),
       presets: loadJson(STORAGE_KEYS.PRESETS, DEFAULT_PRESETS),
       collapsedMeals: {},
-      modalMealType: 'breakfast', editingItemId: null,
+      modalMealType: 'breakfast', editingItemId: null, editBase: null,
       selectedPresets: [], presetFilterCat: 'all',
       editingModeId: null, editingPresetId: null,
       foodPhotos: [], labelPhotos: [], labelResults: [],
@@ -1023,6 +1033,7 @@
     }
     function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
     function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+    function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
     function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function getPresetCategory(p) { return (p && String(p.category || '').trim()) || '기타'; }
     function getPresetCategoriesInOrder() {
@@ -1504,22 +1515,92 @@
       $('foodReviewList').innerHTML = ''; $('labelResultList').innerHTML = ''; $('textReviewList').innerHTML = '';
       renderFoodPhotoGrid(); renderLabelPhotoGrid();
     }
+    function deriveEditBase(item) {
+      const savedMult = Number(item && item.mult);
+      if (isFinite(savedMult) && savedMult > 0 && (item.baseName !== undefined || item.baseKcal !== undefined)) {
+        return {
+          baseName: String(item.baseName || item.name || ''),
+          baseKcal: Number(item.baseKcal) || 0,
+          baseCarbs: Number(item.baseCarbs) || 0,
+          baseProtein: Number(item.baseProtein) || 0,
+          baseFat: Number(item.baseFat) || 0,
+          mult: round2(savedMult)
+        };
+      }
+      const match = String((item && item.name) || '').match(/^(.*?)\s*\((\d+(?:\.\d+)?)x\)$/);
+      if (match && Number(match[2]) > 0) {
+        const mult = round2(Number(match[2]));
+        const baseName = match[1].trim() || String(item.name);
+        if (item.inputMethod === 'preset') {
+          const p = state.presets.find((x) => x.name === baseName && Math.round((Number(x.kcal) || 0) * mult) === Math.round(Number(item.kcal) || 0));
+          if (p) {
+            return {
+              baseName: p.name,
+              baseKcal: Number(p.kcal) || 0,
+              baseCarbs: Number(p.carbs) || 0,
+              baseProtein: Number(p.protein) || 0,
+              baseFat: Number(p.fat) || 0,
+              mult
+            };
+          }
+        }
+        return {
+          baseName,
+          baseKcal: (Number(item.kcal) || 0) / mult,
+          baseCarbs: (Number(item.carbs) || 0) / mult,
+          baseProtein: (Number(item.protein) || 0) / mult,
+          baseFat: (Number(item.fat) || 0) / mult,
+          mult
+        };
+      }
+      return {
+        baseName: String((item && item.name) || ''),
+        baseKcal: Number(item && item.kcal) || 0,
+        baseCarbs: Number(item && item.carbs) || 0,
+        baseProtein: Number(item && item.protein) || 0,
+        baseFat: Number(item && item.fat) || 0,
+        mult: 1
+      };
+    }
+    function syncEditMultButtons(mult) {
+      document.querySelectorAll('#editMultBar [data-edit-mult]').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.editMult) === mult);
+      });
+    }
+    function applyEditMultiplier(rawMult, syncInput = true) {
+      if (!state.editBase) return;
+      const mult = Math.max(0.1, round2(Number(rawMult) || 1));
+      state.editBase.mult = mult;
+      if (syncInput) $('mMultInput').value = mult;
+      syncEditMultButtons(mult);
+      $('mName').value = mult === 1 ? state.editBase.baseName : `${state.editBase.baseName} (${mult}x)`;
+      $('mKcal').value = Math.round(state.editBase.baseKcal * mult);
+      $('mCarbs').value = round1(state.editBase.baseCarbs * mult);
+      $('mProtein').value = round1(state.editBase.baseProtein * mult);
+      $('mFat').value = round1(state.editBase.baseFat * mult);
+    }
     function openFoodModal(mealKey, editItem = null) {
       state.modalMealType = editItem ? editItem.mealType : mealKey;
       state.editingItemId = editItem ? editItem.id : null;
       state.selectedPresets = []; state.presetFilterCat = 'all';
       updateMealPills(); resetAiModalStates();
       if (editItem) {
+        state.editBase = deriveEditBase(editItem);
         $('foodModalTitle').textContent = '음식 기록 수정';
         $('inputMethodTabs').style.display = 'none'; $('textSubTabs').style.display = 'none';
         switchInputTab('text'); switchTextSubTab('manual');
+        $('editMultBox').style.display = 'block';
+        $('mMultInput').value = state.editBase.mult;
+        syncEditMultButtons(state.editBase.mult);
         $('mName').value = editItem.name; $('mKcal').value = Math.round(editItem.kcal);
         $('mCarbs').value = round1(editItem.carbs); $('mProtein').value = round1(editItem.protein); $('mFat').value = round1(editItem.fat);
         $('btnDeleteFood').style.display = 'inline-flex'; $('btnSubmitManual').textContent = '수정 저장';
       } else {
+        state.editBase = null;
         $('foodModalTitle').textContent = '음식 추가';
         $('inputMethodTabs').style.display = 'flex'; $('textSubTabs').style.display = 'flex';
-        $('manualForm').reset(); $('btnDeleteFood').style.display = 'none'; $('btnSubmitManual').textContent = '저장하기';
+        $('manualForm').reset(); $('editMultBox').style.display = 'none';
+        $('btnDeleteFood').style.display = 'none'; $('btnSubmitManual').textContent = '저장하기';
         $('presetSearch').value = '';
         switchInputTab('preset'); switchTextSubTab('ai_text');
         renderPresetCatChips(); renderPresetPicker(); renderSelectedPresetsBox();
@@ -2049,6 +2130,7 @@
           name: mult === 1 ? p.name : `${p.name} (${mult}x)`,
           kcal: Math.round(p.kcal * mult), carbs: round1(p.carbs * mult),
           protein: round1(p.protein * mult), fat: round1(p.fat * mult),
+          baseName: p.name, baseKcal: p.kcal, baseCarbs: p.carbs, baseProtein: p.protein, baseFat: p.fat, mult: round2(mult),
           inputMethod: 'preset', createdAt: new Date().toISOString()
         });
         addedNames.push(p.name);
@@ -2251,8 +2333,34 @@
     });
     $('btnSaveTextReview').addEventListener('click', () => saveCheckedReviewItems('textReviewList', 'ai_text'));
 
+    $('editMultBar').addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-edit-mult]');
+      if (mBtn) applyEditMultiplier(mBtn.dataset.editMult, true);
+    });
+    $('mMultInput').addEventListener('input', (e) => {
+      if (Number(e.target.value) > 0) applyEditMultiplier(e.target.value, false);
+    });
+    $('mName').addEventListener('input', (e) => {
+      if (!state.editBase) return;
+      const raw = e.target.value;
+      const m = state.editBase.mult;
+      const suffix = ` (${m}x)`;
+      state.editBase.baseName = (m !== 1 && raw.endsWith(suffix)) ? raw.slice(0, -suffix.length) : raw;
+    });
+    ['mCarbs', 'mProtein', 'mFat', 'mKcal'].forEach((id) => {
+      $(id).addEventListener('input', (e) => {
+        if (!state.editBase) return;
+        const m = state.editBase.mult || 1;
+        const val = Number(e.target.value) || 0;
+        if (id === 'mCarbs') state.editBase.baseCarbs = val / m;
+        else if (id === 'mProtein') state.editBase.baseProtein = val / m;
+        else if (id === 'mFat') state.editBase.baseFat = val / m;
+        else if (id === 'mKcal') state.editBase.baseKcal = val / m;
+      });
+    });
     $('btnCalcKcalFromMacros').addEventListener('click', () => {
       $('mKcal').value = Math.round((Number($('mCarbs').value)||0)*4 + (Number($('mProtein').value)||0)*4 + (Number($('mFat').value)||0)*9);
+      if (state.editBase) state.editBase.baseKcal = (Number($('mKcal').value) || 0) / (state.editBase.mult || 1);
     });
     $('manualForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2265,12 +2373,23 @@
       };
       if (state.editingItemId) {
         const idx = day.items.findIndex((it) => it.id === state.editingItemId);
-        if (idx >= 0) day.items[idx] = { ...day.items[idx], ...itemData };
+        if (idx >= 0) {
+          const baseFields = state.editBase ? {
+            baseName: state.editBase.baseName.trim() || name,
+            baseKcal: round2(state.editBase.baseKcal),
+            baseCarbs: round2(state.editBase.baseCarbs),
+            baseProtein: round2(state.editBase.baseProtein),
+            baseFat: round2(state.editBase.baseFat),
+            mult: state.editBase.mult
+          } : {};
+          day.items[idx] = { ...day.items[idx], ...itemData, ...baseFields };
+        }
         showToast('항목이 수정되었습니다.');
       } else {
         day.items.push({ id:`${Date.now()}_${Math.random().toString(36).slice(2,6)}`, ...itemData, inputMethod:'manual', createdAt:new Date().toISOString() });
         showToast(`${name} 추가됨`);
       }
+      state.editBase = null;
       state.collapsedMeals[state.modalMealType] = false;
       saveJson(STORAGE_KEYS.LOGS, state.logs); setModalOpen('foodModal', false); renderAll();
     });
