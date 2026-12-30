@@ -1,8 +1,8 @@
 # Project Status & Changelog — 영양기록 (NutriLog)
 
-- **현재 버전**: 프론트엔드 `v1.3.0` / GAS 백엔드(`영양기록 API`) `v0.9.0`
-- **현재 루틴 단계**: 7단계 (v1.3.0 구글 드라이브 아카이빙 및 프로젝트 트래커 갱신 완료)
-- **최종 업데이트 일자**: 2026-12-26
+- **현재 버전**: 프론트엔드 `v1.3.1` / GAS 백엔드(`영양기록 API`) `v0.9.0`
+- **현재 루틴 단계**: 5단계 (`v1.3.1` 상단 모드 바·계획 영역 UI 보완 배포 완료)
+- **최종 업데이트 일자**: 2026-12-30
 
 ---
 
@@ -10,7 +10,7 @@
 
 - **앱 배포 URL**: https://grampushaha.github.io/nutrition-tracker/
 - **GitHub 저장소**: https://github.com/grampushaha/nutrition-tracker
-- **SW 캐시 버전**: `nutrilog-v1.3.0` ([sw.js](../sw.js))
+- **SW 캐시 버전**: `nutrilog-v1.3.1` ([sw.js](../sw.js))
 - **백엔드 배포**: Google Apps Script `영양기록 API` (`v0.9.0`, `testSetupCheck()` 검증 및 수동 새 버전 배포 완료)
 - **GitHub 최신 커밋**: `2c23097` (`main`, GitHub Pages 자동 배포 반영 완료)
 - **연동 시트**: `garmin` 스프레드시트 → `'영양'` 탭 (`H~K열` 실제 섭취, `D~G`/`L~O`/`P~R` 수식 보호, `T~AS`·`'칼로리'` 탭 읽기 전용)
@@ -44,13 +44,18 @@
 - [x] `AGENTS.md`, `docs/architecture.md`, `docs/status.md` 최신화
 - [x] GAS `v0.9.0` Apps Script `testSetupCheck()` 검증(날짜 행 50건, `AL3:AS22` 3모드, `'칼로리'` 탭 `2026-12-25`) 및 수동 새 버전 배포 완료
 - [x] `v1.3.0` / GAS `v0.9.0` GitHub 커밋·푸시 (`2c23097`) 및 실기기 정상 동작 확인 완료
-- [x] `v1.3.0` 완료보고서(`Report_영양기록_v1.3.0.md`), 앱 사용 매뉴얼(`UserManual_영양기록_v1.3.0.md`), `PRD.md` 최신화 및 Google Drive(`03_DEV_AI/projects/nutrilog/`)·프로젝트 트래커(`VC-001`) 전체 아카이빙 업데이트 완료
+- [x] `v1.3.0` 완료보고서(`Report_영양기록_v1.3.0.md`), 앱 사용 매뉴얼(`UserManual_영양기록_v1.3.0.md`), `PRD.md` 최신화 및 Google Drive(`03_DEV_AI/projects/nutrilog/`)·프로젝트 트래커(`VC-001`) 전체 아카이빙 업데이트 완료 (`eb03406`)
+
+### `v1.3.1` UI 소폭 보완 (`2026-12-30`)
+- [x] `index.html` (`v1.3.1`): 상단 모드 바 **A-3**(슬림 보더 캡슐, 모드명만 표시·칼로리 제거, 3등분 고정으로 짤림/스크롤 제거, `편집` 텍스트 → 고스트 연필 아이콘 버튼) 적용
+- [x] `index.html` (`v1.3.1`): `계획` 섹션 **B-2**(실선 구분선 + `가상 계획 / 시트 미반영` 헤더, 반투명 초안 카드 `opacity: 0.78`, 연한 아이콘 유지) 적용
+- [x] `sw.js`: `CACHE_NAME`을 `nutrilog-v1.3.1`으로 상향 (`gas/Code.gs` `v0.9.0` 변경 없음)
 
 ---
 
 ## 진행 중인 작업 (In Progress)
 
-- [ ] 없음 (`v1.3.0` 배포·실기기 검증·아카이빙 완료)
+- [ ] 없음 (`v1.3.1` GitHub Pages 배포 반영 완료)
 
 ---
 
