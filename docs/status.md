@@ -1,7 +1,7 @@
 # Project Status & Changelog — 영양기록 (NutriLog)
 
 - **현재 버전**: 프론트엔드 `v1.3.2` / GAS 백엔드(`영양기록 API`) `v0.9.0`
-- **현재 루틴 단계**: 5단계 (`v1.3.2` 음식 수정 모달 섭취 배수 조절 기능 배포 완료)
+- **현재 루틴 단계**: 7단계 (`v1.3.2` 누적 아카이빙 및 트래커 갱신 완료)
 - **최종 업데이트 일자**: 2026-12-30
 
 ---
@@ -12,7 +12,7 @@
 - **GitHub 저장소**: https://github.com/grampushaha/nutrition-tracker
 - **SW 캐시 버전**: `nutrilog-v1.3.2` ([sw.js](../sw.js))
 - **백엔드 배포**: Google Apps Script `영양기록 API` (`v0.9.0`, `testSetupCheck()` 검증 및 수동 새 버전 배포 완료)
-- **GitHub 최신 커밋**: `2c23097` (`main`, GitHub Pages 자동 배포 반영 완료)
+- **GitHub 최신 커밋**: `36e16a5` (`main`, GitHub Pages 자동 배포 반영 완료)
 - **연동 시트**: `garmin` 스프레드시트 → `'영양'` 탭 (`H~K열` 실제 섭취, `D~G`/`L~O`/`P~R` 수식 보호, `T~AS`·`'칼로리'` 탭 읽기 전용)
 - **AI 엔진**: Google Gemini API `v1beta` (폴백: `gemini-3.5-flash-lite` → `gemini-3.6-flash` → `gemini-4-hydrogen`)
 
@@ -54,18 +54,20 @@
 ### `v1.3.2` 음식 수정 모달 배수 조절 (`2026-12-30`)
 - [x] `index.html` (`v1.3.2`): `음식 기록 수정` 모달에 섭취 배수 조절(`0.5x`, `1x`, `1.5x`, `2x`, 직접 입력 `step="any" min="0.1"`) 추가, 음식명 `(Nx)`·칼로리·탄단지 실시간 연동, 신규/레거시 `nutri_logs_v1` 100% 하위 호환 (`base*`/`mult` 선택 필드) 및 프리셋 추가 시 원본 `1x` 값 함께 저장
 - [x] `sw.js`: `CACHE_NAME`을 `nutrilog-v1.3.2`로 상향 (`gas/Code.gs` `v0.9.0` 변경 없음)
+- [x] `v1.3.1` (`213c847`) 및 `v1.3.2` (`36e16a5`) GitHub 커밋·푸시 배포 완료
+- [x] `v1.3.2` 완료보고서(`Report_영양기록_v1.3.2.md`), 앱 사용 매뉴얼(`UserManual_영양기록_v1.3.2.md`), `PRD.md` 최신화 및 Google Drive(`VC001_nutrilog___mealtracker`)·프로젝트 트래커(`VC-001` 마스터 + `VC001_nutrilog` 이력 탭) 누적 아카이빙 완료
 
 ---
 
 ## 진행 중인 작업 (In Progress)
 
-- [ ] 없음 (`v1.3.2` GitHub Pages 배포 반영 완료)
+- [ ] 없음 (`v1.3.2` 배포·아카이빙·트래커 반영 완료)
 
 ---
 
 ## 차기 예정 작업 (Next Up)
 
-- [ ] (선택) 로컬 아카이브 문서(`docs/PRD.md`, `docs/Report_영양기록_v1.3.0.md`, `docs/UserManual_영양기록_v1.3.0.md`, `docs/status.md`) Git 커밋·푸시 여부 확인
+- [ ] 없음 (`v1.3.2` 아카이빙 문서 Git 커밋·푸시 및 트래커 반영 완료, PDF 변환 미진행)
 
 ---
 

@@ -1,7 +1,7 @@
 # 영양기록 (NutriLog) PRD — 제품 요구사항 정의서
 
-- **문서 상태**: `v1.3.0` / GAS `v0.9.0` 운영 배포 완료 기준선
-- **최종 업데이트**: 2026-12-26
+- **문서 상태**: `v1.3.2` / GAS `v0.9.0` 운영 배포 완료 기준선
+- **최종 업데이트**: 2026-12-30
 - **배포 URL**: https://grampushaha.github.io/nutrition-tracker/
 - **저장소**: https://github.com/grampushaha/nutrition-tracker
 
@@ -39,7 +39,7 @@
 
 ---
 
-## 3. Functional Requirements — Implemented (`v1.3.0`)
+## 3. Functional Requirements — Implemented (`v1.3.2`)
 
 ### 3.1 UI / 네비게이션 / 동기화 상태
 - 모바일 네이티브 스타일 라이트 UI (`max-width: 520px`, Safe Area `viewport-fit=cover`, Pretendard Variable, 커스텀 SVG 아이콘)
@@ -87,7 +87,7 @@
 ### 3.6 백업·복원 및 PWA
 - `[설정 > 시트·AI연동]`에서 `{ settings, presets }` JSON 클립보드 복사(실패 시 텍스트 영역 폴백) 및 JSON 붙여넣기 복원
   - 보안상 `api`(GAS URL, API 토큰)와 `logs`는 백업 JSON에 포함하지 않음
-- `manifest.json` standalone PWA + `icon-192.png`, `icon-512.png` + `sw.js` (`nutrilog-v1.3.0`) 프리캐시 및 Network-First 오프라인 폴백
+- `manifest.json` standalone PWA + `icon-192.png`, `icon-512.png` + `sw.js` (`nutrilog-v1.3.2`) 프리캐시 및 Network-First 오프라인 폴백
 
 ### 3.7 가민 TDEE·3모드 목표 읽기 전용 연동 (`v1.3.0`)
 - **시트 설정 패널 동기화 (`AL3:AS22`)**:
@@ -104,12 +104,27 @@
 - **확인 팝업 열 표기 정비**:
   - `영양 섭취 완료`·`기록 없음` 확인 팝업의 열 표기를 실제 쓰기 열인 **`H~K열`**(`H` 칼로리, `I` 탄, `J` 단, `K` 지)로 일치시켰다.
 
+### 3.8 UI 정리 및 수정 모달 배수 조절 (`v1.3.1` ~ `v1.3.2`)
+- **상단 목표 모드 바 (`v1.3.1`, `A-3` 적용)**:
+  - 가로 스크롤(`overflow-x: auto`) 제거 및 모드 수 기준 균등 그리드(최대 3열 `repeat(cols, minmax(0, 1fr))`) 적용으로 360px 모바일 화면에서도 짤림 없이 배치한다.
+  - 알약 내부 칼로리 표기를 제거해 **모드명만** 간결하게 표시하고, 슬림 보더 캡슐(활성 솔리드 검정 / 비활성 흰 배경+보더)을 사용한다.
+  - 우측 `편집` 텍스트 버튼을 **고스트 연필 아이콘 버튼**(`34×34px`, `aria-label="목표 모드 편집"`)으로 교체했다.
+- **`계획` 영역 시각적 분리 (`v1.3.1`, `B-2` 적용)**:
+  - `간식`과 `계획` 카드 사이에 실선 구분선 + **`가상 계획 / 시트 미반영`** 헤더(`.plan-section-divider`)를 추가했다.
+  - `계획` 카드를 반투명 초안 톤(`rgba(255,255,255,0.48)`, `opacity: 0.78`, 점선 테두리)과 연한 아이콘(`#E8ECEF` / `#546A80`)으로 유지해 실제 섭취 4끼와 명확히 구분한다.
+- **`음식 기록 수정` 모달 섭취 배수 조절 (`v1.3.2`)**:
+  - `#manualForm` 내 `음식명` 아래에 **`섭취 배수`** 바(`#editMultBox`)를 추가해 `0.5x`, `1x`, `1.5x`, `2x` 버튼 및 직접 입력(`step="any" min="0.1"`)을 지원한다.
+  - 배수 변경 시 `음식명`(`(Nx)` 자동 부착 / `1x` 시 제거), 칼로리, 탄수화물, 단백질, 지방이 실시간 환산된다.
+  - `nutri_logs_v1` 100% 하위 호환: 기존 기록에 `base*`/`mult` 필드가 없어도 `deriveEditBase()`가 `1x` 원본값(또는 기존 `(Nx)` 역산 / 프리셋 원본 매칭)을 복원하며, 수정 저장 및 신규 프리셋 추가 시 원본 `1x` 값과 `mult`를 함께 저장한다.
+  - 배수 변경 후 수치를 직접 편집해도 현재 배수 기준으로 원본값이 동기화되어 재조절 시 값이 꼬이지 않는다.
+
 ---
 
 ## 4. Out of Scope & Next Backlog
 
-### 완료 및 제외 정리 (`v1.3.0` 기준)
+### 완료 및 제외 정리 (`v1.3.2` 기준)
 - [x] `garmin` 시트 운동 소모 칼로리(TDEE) & 3모드 목표 읽기 전용 연동 (`v1.3.0` / GAS `v0.9.0` 완료)
+- [x] 상단 모드 바 `A-3`·계획 영역 `B-2` UI 보완 (`v1.3.1`) 및 음식 수정 모달 섭취 배수 조절 (`v1.3.2`) 완료
 - ~~주간/월간 섭취 추이 요약 뷰~~ (`garmin` 시트 대시보드에서 이미 제공되므로 앱 구현 범위에서 제외)
 
 ### 명시적 제외 범위 (Out of Scope)
@@ -131,7 +146,7 @@
 
 ## 6. Tech Stack & Constraints
 
-- **Frontend**: Vanilla HTML/CSS/JS 단일 파일(`index.html`), Pretendard Variable `v1.3.9` CDN, `sw.js` 캐시 `nutrilog-v1.3.0`
+- **Frontend**: Vanilla HTML/CSS/JS 단일 파일(`index.html`), Pretendard Variable `v1.3.9` CDN, `sw.js` 캐시 `nutrilog-v1.3.2`
 - **Backend**: Google Apps Script `영양기록 API` (`v0.9.0`, `gas/Code.gs`, 수동 배포)
 - **AI Engine**: Google Gemini API `v1beta`, JSON Schema 강제, 폴백 순서:
   1. `gemini-3.5-flash-lite`
@@ -165,7 +180,9 @@ Antigravity 프로젝트 내에서 아래 채팅방 제목 규칙으로 세션�
 | `[API]` | GAS `영양기록 API` 연동 스펙, Gemini 프롬프트/폴백, 시트 매핑 작업 | 시트 보호 규칙 필수 점검 |
 | `[Ops]` | PWA/Service Worker 캐시 버전, GitHub Pages·GAS 배포 점검 | 배포 후 `docs/status.md` 최신화 |
 
-- **`v1.3.0` 완료 내역**:
+- **`v1.3.0` ~ `v1.3.2` 완료 내역**:
   1. `[API]` `gas/Code.gs` `v0.9.0`: 읽기 전용 `get_targets_and_tdee`, `get_day_status` TDEE 확장, `AL3:AS22` 동적 탐색, `'칼로리'` 탭 `Asia/Seoul` 날짜 매칭 및 수동 배포 완료
   2. `[UI]` `index.html` `v1.3.0`: 상단 TDEE 참고 바(`진행 중` 배지 + 원탭 모드 제안), `[설정 > 목표·모드]` 목표 동기화 UI, 확인 팝업 `H~K열` 표기 정비 완료
-  3. `[Ops]` `sw.js` `nutrilog-v1.3.0` 상향 및 GitHub Pages·Google Drive·프로젝트 트래커 아카이빙 갱신 완료
+  3. `[AS]` `index.html` `v1.3.1` (`213c847`): 상단 모드 바 `A-3`(모드명만·균등 그리드·고스트 연필 아이콘) 및 `계획` 영역 `B-2`(실선 구분선·반투명 초안 카드) 적용 완료
+  4. `[AS]` `index.html` `v1.3.2` (`36e16a5`): `음식 기록 수정` 모달 섭취 배수 조절(`0.5x~2x`/직접 입력) 및 `nutri_logs_v1` `base*`/`mult` 하위 호환 저장 완료
+  5. `[Ops]` `sw.js` `nutrilog-v1.3.2` 상향 및 Google Drive(`VC001_nutrilog___mealtracker`)·프로젝트 트래커(`VC-001` / `VC001_nutrilog`) 아카이빙 갱신 완료
