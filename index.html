@@ -222,6 +222,7 @@
     .meal-title { font-size:15px; font-weight:800; letter-spacing:-0.02em; white-space:nowrap; }
     .plan-chip-tag { font-size:10px; font-weight:700; color:var(--plan); background:var(--plan-soft); padding:1px 5px; border-radius:5px; white-space:nowrap; }
     .meal-kcal-inline { font-size:12.5px; font-weight:700; color:var(--ink-secondary); white-space:nowrap; }
+    .meal-plan-inline { font-size:11.5px; font-weight:700; color:var(--plan); white-space:nowrap; }
     .meal-sub { font-size:11.5px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .meal-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }
 
@@ -270,6 +271,20 @@
     .food-kcal { font-size:14.5px; font-weight:800; white-space:nowrap; text-align:right; }
     .food-kcal span { font-size:11.5px; font-weight:600; color:var(--ink-muted); margin-left:1px; }
 
+    .food-item.is-plan-item {
+      background:rgba(238,242,246,0.58); border:1px dashed var(--plan-border);
+      padding:8px 6px 8px 8px; margin:4px -4px; opacity:0.86;
+    }
+    .food-item.is-plan-item + .food-item.is-plan-item { border-top:1px dashed var(--plan-border); border-radius:10px; }
+    .food-item.is-plan-item .food-name { color:var(--ink-secondary); }
+    .btn-plan-toggle {
+      min-height:28px; height:28px; padding:0 8px; border-radius:7px;
+      font-size:11.5px; font-weight:700; flex-shrink:0; white-space:nowrap;
+      background:var(--plan-soft); color:var(--plan); border:1px solid var(--plan-border);
+      transition:transform var(--dur-press) var(--ease-out), background-color 150ms ease, color 150ms ease;
+    }
+    .btn-plan-toggle.is-plan { background:var(--ink); color:#FFFFFF; border-color:var(--ink); }
+    .btn-plan-toggle:active { transform:scale(0.94); }
     .btn-item-del {
       width:32px; height:32px; min-height:32px; padding:0; border-radius:8px;
       background:transparent; color:var(--ink-muted); flex-shrink:0;
@@ -342,7 +357,7 @@
     .modal-title { font-size:18px; font-weight:800; letter-spacing:-0.03em; margin:0; }
     .btn-close { min-height:36px; width:36px; padding:0; border-radius:999px; background:var(--surface-subtle); color:var(--ink-secondary); }
 
-    /* Tabs & 5-Item Meal Pills */
+    /* Tabs & 4-Item Meal Pills */
     .seg-tabs { display:flex; background:var(--surface-subtle); padding:3px; border-radius:11px; gap:3px; margin-bottom:12px; }
     .seg-tab {
       flex:1; min-height:38px; padding:6px 4px; border-radius:9px; background:transparent;
@@ -350,15 +365,27 @@
       transition:transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, color var(--dur-ui) ease, box-shadow var(--dur-ui) ease;
     }
     .seg-tab.active { background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(16,24,40,0.08); }
-    .pill-row { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin-bottom:10px; }
-    .pill-btn { min-height:38px; padding:6px 2px; font-size:12.5px; background:var(--surface-subtle); color:var(--ink-secondary); border-radius:10px; border:1.5px solid transparent; white-space:nowrap; }
+    .pill-row { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px; }
+    .pill-btn { min-height:38px; padding:6px 2px; font-size:13px; background:var(--surface-subtle); color:var(--ink-secondary); border-radius:10px; border:1.5px solid transparent; white-space:nowrap; }
     .pill-btn.active { background:var(--ink); color:#FFFFFF; }
-    .pill-btn[data-meal="plan"].active { background:var(--plan); color:#FFFFFF; }
+    .plan-toggle-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+    .plan-pill-btn { min-height:36px; padding:6px 8px; font-size:12.5px; font-weight:700; background:var(--surface-subtle); color:var(--ink-secondary); border-radius:10px; border:1.5px solid transparent; white-space:nowrap; }
+    .plan-pill-btn.active[data-plan-mode="actual"] { background:var(--complete-soft); color:var(--complete-ink); border-color:rgba(16,133,72,0.3); }
+    .plan-pill-btn.active[data-plan-mode="plan"] { background:var(--plan); color:#FFFFFF; }
     .plan-modal-note {
       display:none; font-size:12px; font-weight:600; color:var(--plan);
       background:var(--plan-soft); border:1px dashed var(--plan-border);
       padding:7px 10px; border-radius:9px; margin-bottom:12px;
     }
+    .preset-reorder-group { margin-bottom:12px; }
+    .preset-reorder-header {
+      display:flex; justify-content:space-between; align-items:center; gap:8px;
+      padding:8px 10px; background:var(--surface-subtle); border:1px solid var(--border-strong);
+      border-radius:var(--radius-md); margin-bottom:6px;
+    }
+    .preset-reorder-title { font-size:13px; font-weight:800; color:var(--ink); display:flex; align-items:center; gap:6px; }
+    .preset-reorder-count { font-size:11.5px; font-weight:700; color:var(--ink-muted); }
+    .btn-outline.is-active { background:var(--ink); color:#FFFFFF; border-color:var(--ink); }
 
     /* Presets */
     .cat-chips { display:flex; gap:6px; overflow-x:auto; padding:8px 0 4px; scrollbar-width:none; }
@@ -449,7 +476,7 @@
     <header class="app-header">
       <div class="brand">
         <h1>영양기록</h1>
-        <span class="ver-tag tabular">v1.3.2</span>
+        <span class="ver-tag tabular">v1.4.0</span>
       </div>
       <div class="header-actions">
         <button id="btnRefreshSheet" class="icon-circle-btn" type="button" aria-label="시트 상태 새로고침" title="시트 상태 새로고침">
@@ -658,7 +685,10 @@
         <button type="button" class="pill-btn" data-meal="lunch">점심</button>
         <button type="button" class="pill-btn" data-meal="dinner">저녁</button>
         <button type="button" class="pill-btn" data-meal="snack">간식</button>
-        <button type="button" class="pill-btn" data-meal="plan">계획</button>
+      </div>
+      <div class="plan-toggle-row" id="modalPlanPills" role="group" aria-label="기록 구분">
+        <button type="button" class="plan-pill-btn active" data-plan-mode="actual">섭취</button>
+        <button type="button" class="plan-pill-btn" data-plan-mode="plan">계획 (가상)</button>
       </div>
       <div id="planModalNote" class="plan-modal-note">
         가상 시뮬레이션용 항목입니다. 상단 실제 대시보드와 시트 업로드에서 제외되며, 최하단 가상 대시보드에만 반영됩니다.
@@ -880,6 +910,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
           <strong style="font-size:14px;">자주 먹는 음식 프리셋</strong>
           <div class="row" style="gap:6px;">
+            <button id="btnTogglePresetReorder" type="button" class="btn-outline btn-sm">순서 변경</button>
             <button id="btnGroupPresets" type="button" class="btn-outline btn-sm">종류별 묶기</button>
             <button id="btnOpenNewPreset" type="button" class="btn-soft btn-sm">+ 추가</button>
           </div>
@@ -949,8 +980,7 @@
       breakfast: '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4"/><path d="M4.93 10.93l2.83 2.83"/><path d="M19.07 10.93l-2.83 2.83"/><path d="M2 18h20"/><path d="M8 18a4 4 0 0 1 8 0"/></svg>',
       lunch:     '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
       dinner:    '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-      snack:     '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>',
-      plan:      '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>'
+      snack:     '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>'
     };
     const SVG_CHECK_XS = '<svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
     const SVG_PLUS_XS  = '<svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -961,11 +991,10 @@
     const SVG_TRASH_XS = '<svg class="ico ico-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
 
     const MEAL_META = [
-      { key:'breakfast', label:'아침', isPlan:false },
-      { key:'lunch',     label:'점심', isPlan:false },
-      { key:'dinner',    label:'저녁', isPlan:false },
-      { key:'snack',     label:'간식', isPlan:false },
-      { key:'plan',      label:'계획', isPlan:true }
+      { key:'breakfast', label:'아침' },
+      { key:'lunch',     label:'점심' },
+      { key:'dinner',    label:'저녁' },
+      { key:'snack',     label:'간식' }
     ];
     const INPUT_TAG_MAP = {
       preset:      { text:'프리셋',    ai:false },
@@ -991,13 +1020,13 @@
     let state = {
       date: getTodayStr(),
       api: loadJson(STORAGE_KEYS.API, { gasUrl:'', apiToken:'' }),
-      logs: loadJson(STORAGE_KEYS.LOGS, {}),
+      logs: loadLogs(),
       settings: loadSettings(),
       presets: loadJson(STORAGE_KEYS.PRESETS, DEFAULT_PRESETS),
       collapsedMeals: {},
-      modalMealType: 'breakfast', editingItemId: null, editBase: null,
+      modalMealType: 'breakfast', modalIsPlan: false, editingItemId: null, editBase: null,
       selectedPresets: [], presetFilterCat: 'all',
-      editingModeId: null, editingPresetId: null,
+      editingModeId: null, editingPresetId: null, presetReorderMode: false,
       foodPhotos: [], labelPhotos: [], labelResults: [],
       sheetTdee: null, sheetRecommendedMode: '', sheetRecommendReason: ''
     };
@@ -1024,6 +1053,47 @@
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback)); }
       catch { return JSON.parse(JSON.stringify(fallback)); }
     }
+    function isPlanItem(it) {
+      return Boolean(it && (it.isPlan || it.mealType === 'plan'));
+    }
+    function normalizeFoodItem(it) {
+      if (!it || typeof it !== 'object') return { item: it, changed: false };
+      let changed = false;
+      const next = { ...it };
+      if (next.mealType === 'plan') {
+        next.mealType = 'snack';
+        next.isPlan = true;
+        changed = true;
+      } else if (!['breakfast', 'lunch', 'dinner', 'snack'].includes(next.mealType)) {
+        next.mealType = 'snack';
+        changed = true;
+      }
+      if (next.isPlan !== undefined && typeof next.isPlan !== 'boolean') {
+        next.isPlan = Boolean(next.isPlan);
+        changed = true;
+      }
+      return { item: next, changed };
+    }
+    function migrateLogs(rawLogs) {
+      const logs = rawLogs && typeof rawLogs === 'object' ? rawLogs : {};
+      let changed = false;
+      Object.keys(logs).forEach((dateKey) => {
+        const day = logs[dateKey];
+        if (!day || !Array.isArray(day.items)) return;
+        day.items = day.items.map((it) => {
+          const res = normalizeFoodItem(it);
+          if (res.changed) changed = true;
+          return res.item;
+        });
+      });
+      return { logs, changed };
+    }
+    function loadLogs() {
+      const raw = loadJson(STORAGE_KEYS.LOGS, {});
+      const { logs, changed } = migrateLogs(raw);
+      if (changed) saveJson(STORAGE_KEYS.LOGS, logs);
+      return logs;
+    }
     function loadSettings() {
       const s = loadJson(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
       if (!Array.isArray(s.modes) || !s.modes.length) s.modes = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.modes));
@@ -1049,7 +1119,7 @@
     function ensureDayLog(dateStr) {
       if (!state.logs[dateStr]) state.logs[dateStr] = { modeId: state.settings.activeModeId, items: [] };
       if (!Array.isArray(state.logs[dateStr].items)) state.logs[dateStr].items = [];
-      state.logs[dateStr].items.forEach((it) => { if (!it.mealType) it.mealType = 'snack'; });
+      state.logs[dateStr].items = state.logs[dateStr].items.map((it) => normalizeFoodItem(it).item);
       return state.logs[dateStr];
     }
     function getActiveModeForDay(dateStr) {
@@ -1160,7 +1230,7 @@
     /* 상단 메인 대시보드: 실제 섭취(아침·점심·저녁·간식)만 반영 */
     function renderDashboard() {
       const mode = getActiveModeForDay(state.date);
-      const actualItems = ensureDayLog(state.date).items.filter((it) => it.mealType !== 'plan');
+      const actualItems = ensureDayLog(state.date).items.filter((it) => !isPlanItem(it));
       const totals = calcTotals(actualItems);
 
       const kNow = Math.round(totals.kcal), kTgt = Math.round(mode.targetKcal || 0);
@@ -1196,8 +1266,8 @@
     function renderVirtualDashboard() {
       const mode = getActiveModeForDay(state.date);
       const allItems = ensureDayLog(state.date).items;
-      const actualItems = allItems.filter((it) => it.mealType !== 'plan');
-      const planItems = allItems.filter((it) => it.mealType === 'plan');
+      const actualItems = allItems.filter((it) => !isPlanItem(it));
+      const planItems = allItems.filter((it) => isPlanItem(it));
       const hasPlan = planItems.length > 0;
 
       const actual = calcTotals(actualItems);
@@ -1263,12 +1333,17 @@
 
       $('mealSections').innerHTML = MEAL_META.map((meal) => {
         const items = day.items.filter((it) => it.mealType === meal.key);
-        const sub = calcTotals(items);
+        const actualItems = items.filter((it) => !isPlanItem(it));
+        const planItems = items.filter((it) => isPlanItem(it));
+        const actualSub = calcTotals(actualItems);
+        const planSub = calcTotals(planItems);
         const hasItems = items.length > 0;
+        const hasActual = actualItems.length > 0;
+        const hasPlan = planItems.length > 0;
         const isCollapsed = hasItems && state.collapsedMeals[meal.key] !== false;
-        const subText = hasItems
-          ? `탄 ${round1(sub.carbs)}g · 단 ${round1(sub.protein)}g · 지 ${round1(sub.fat)}g`
-          : (meal.isPlan ? '가상 추가 · 하단 대시보드에 반영' : '기록 없음');
+        const subText = hasActual
+          ? `탄 ${round1(actualSub.carbs)}g · 단 ${round1(actualSub.protein)}g · 지 ${round1(actualSub.fat)}g`
+          : (hasPlan ? `계획 ${planItems.length}건 · 가상 시뮬레이션` : '기록 없음');
 
         const clearMealBtnHtml = !hasItems ? '' : `
           <button type="button" class="btn-meal-clear-icon" data-clear-meal="${meal.key}" aria-label="${meal.label} 전체 삭제" title="${meal.label} 전체 삭제">
@@ -1285,15 +1360,18 @@
             <div class="meal-body-inner">
               <div class="meal-items">
                 ${items.map((it) => {
+                  const plan = isPlanItem(it);
                   const tag = INPUT_TAG_MAP[it.inputMethod];
                   const tagHtml = tag ? `<span class="food-tag ${tag.ai ? 'ai' : ''}">${tag.text}</span>` : '';
-                  return `<div class="food-item" role="button" tabindex="0" data-edit-item="${it.id}">
+                  const planBadgeHtml = plan ? '<span class="plan-chip-tag">계획</span>' : '';
+                  return `<div class="food-item ${plan ? 'is-plan-item' : ''}" role="button" tabindex="0" data-edit-item="${it.id}">
                     <div class="food-info">
-                      <div class="food-name"><span>${escapeHtml(it.name)}</span>${tagHtml}</div>
+                      <div class="food-name"><span>${escapeHtml(it.name)}</span>${planBadgeHtml}${tagHtml}</div>
                       <div class="food-meta tabular">탄 ${round1(it.carbs)}g · 단 ${round1(it.protein)}g · 지 ${round1(it.fat)}g</div>
                     </div>
                     <div class="food-right">
                       <div class="food-kcal tabular">${Math.round(it.kcal).toLocaleString()}<span>kcal</span></div>
+                      <button type="button" class="btn-plan-toggle ${plan ? 'is-plan' : ''}" data-toggle-plan="${it.id}" aria-label="${escapeHtml(it.name)} ${plan ? '섭취로 전환' : '계획으로 전환'}">${plan ? '섭취' : '계획'}</button>
                       <button type="button" class="btn-item-del" data-del-item="${it.id}" aria-label="${escapeHtml(it.name)} 삭제" title="항목 삭제">${SVG_TRASH_XS}</button>
                     </div>
                   </div>`;
@@ -1302,19 +1380,19 @@
             </div>
           </div>`;
 
-        const planDividerHtml = meal.isPlan
-          ? `<div class="plan-section-divider"><span class="plan-divider-title">가상 계획</span><span class="plan-divider-note">시트 미반영</span></div>`
+        const planInlineHtml = hasPlan
+          ? `<span class="meal-plan-inline tabular">(+계획 ${Math.round(planSub.kcal).toLocaleString()} kcal)</span>`
           : '';
 
-        return `${planDividerHtml}<section class="meal-card ${meal.isPlan ? 'is-plan' : ''} ${hasItems ? 'has-items' : ''} ${isCollapsed ? 'is-collapsed' : ''}" data-meal-card="${meal.key}">
+        return `<section class="meal-card ${hasItems ? 'has-items' : ''} ${isCollapsed ? 'is-collapsed' : ''}" data-meal-card="${meal.key}">
           <div class="meal-header">
             <div class="meal-left">
               <span class="meal-icon">${MEAL_ICONS[meal.key]}</span>
               <div class="meal-title-wrap">
                 <div class="meal-title-row">
                   <span class="meal-title">${meal.label}</span>
-                  ${meal.isPlan ? '<span class="plan-chip-tag">가상</span>' : ''}
-                  ${hasItems ? `<span class="meal-kcal-inline tabular">${Math.round(sub.kcal).toLocaleString()} kcal</span>` : ''}
+                  ${hasItems ? `<span class="meal-kcal-inline tabular">${Math.round(actualSub.kcal).toLocaleString()} kcal</span>` : ''}
+                  ${planInlineHtml}
                 </div>
                 <div class="meal-sub tabular">${subText}</div>
               </div>
@@ -1580,7 +1658,11 @@
       $('mFat').value = round1(state.editBase.baseFat * mult);
     }
     function openFoodModal(mealKey, editItem = null) {
-      state.modalMealType = editItem ? editItem.mealType : mealKey;
+      const resolvedMeal = editItem
+        ? (editItem.mealType === 'plan' ? 'snack' : (editItem.mealType || 'snack'))
+        : (mealKey === 'plan' ? 'snack' : (mealKey || 'breakfast'));
+      state.modalMealType = resolvedMeal;
+      state.modalIsPlan = editItem ? isPlanItem(editItem) : false;
       state.editingItemId = editItem ? editItem.id : null;
       state.selectedPresets = []; state.presetFilterCat = 'all';
       updateMealPills(); resetAiModalStates();
@@ -1609,7 +1691,8 @@
     }
     function updateMealPills() {
       document.querySelectorAll('#mealTypePills .pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.meal === state.modalMealType));
-      $('planModalNote').style.display = state.modalMealType === 'plan' ? 'block' : 'none';
+      document.querySelectorAll('#modalPlanPills .plan-pill-btn').forEach((b) => b.classList.toggle('active', (b.dataset.planMode === 'plan') === Boolean(state.modalIsPlan)));
+      $('planModalNote').style.display = state.modalIsPlan ? 'block' : 'none';
     }
     function switchInputTab(tab) {
       document.querySelectorAll('#inputMethodTabs .seg-tab').forEach((b) => b.classList.toggle('active', b.dataset.inputTab === tab));
@@ -1653,7 +1736,7 @@
         if (!name) return;
         toAdd.push({
           id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
-          mealType: state.modalMealType, name,
+          mealType: state.modalMealType, isPlan: Boolean(state.modalIsPlan), name,
           kcal: Math.max(0, Math.round(Number(card.querySelector('.rev-kcal').value) || 0)),
           carbs: Math.max(0, round1(Number(card.querySelector('.rev-carbs').value) || 0)),
           protein: Math.max(0, round1(Number(card.querySelector('.rev-protein').value) || 0)),
@@ -1833,6 +1916,8 @@
       $('modeEditorBox').style.display = 'none';
       $('presetEditorBox').style.display = 'none';
       $('importBox').style.display = 'none';
+      state.presetReorderMode = false;
+      syncPresetReorderButton();
       renderModesManageList(); renderPresetsManageList();
       switchSettingsTab(tab); setModalOpen('settingsModal', true);
     }
@@ -1874,31 +1959,124 @@
       $('edModeCarbs').value = calc.carbsG; $('edModeProtein').value = calc.proteinG; $('edModeFat').value = calc.fatG;
       $('modeWarnBanner').style.display = calc.overflow ? 'block' : 'none';
     }
+    function groupPresetsByCategory(presets) {
+      const seen = new Set();
+      const cats = [];
+      (presets || []).forEach((p) => {
+        const c = getPresetCategory(p);
+        if (!seen.has(c)) { seen.add(c); cats.push(c); }
+      });
+      const grouped = [];
+      cats.forEach((cat) => {
+        (presets || []).forEach((p) => {
+          if (getPresetCategory(p) === cat) grouped.push(p);
+        });
+      });
+      return grouped;
+    }
+    function movePresetGroup(presets, category, direction) {
+      const grouped = groupPresetsByCategory(presets);
+      const cats = [];
+      grouped.forEach((p) => {
+        const c = getPresetCategory(p);
+        if (!cats.includes(c)) cats.push(c);
+      });
+      const idx = cats.indexOf(category);
+      const targetIdx = idx + direction;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= cats.length) return grouped;
+      [cats[idx], cats[targetIdx]] = [cats[targetIdx], cats[idx]];
+      const result = [];
+      cats.forEach((cat) => {
+        grouped.forEach((p) => {
+          if (getPresetCategory(p) === cat) result.push(p);
+        });
+      });
+      return result;
+    }
+    function movePresetInGroup(presets, presetId, direction) {
+      const list = (presets || []).slice();
+      const idx = list.findIndex((p) => p.id === presetId);
+      if (idx < 0) return list;
+      const cat = getPresetCategory(list[idx]);
+      const groupIndices = [];
+      list.forEach((p, i) => {
+        if (getPresetCategory(p) === cat) groupIndices.push(i);
+      });
+      const pos = groupIndices.indexOf(idx);
+      const targetPos = pos + direction;
+      if (pos < 0 || targetPos < 0 || targetPos >= groupIndices.length) return list;
+      const a = groupIndices[pos];
+      const b = groupIndices[targetPos];
+      [list[a], list[b]] = [list[b], list[a]];
+      return list;
+    }
+    function syncPresetReorderButton() {
+      const btn = $('btnTogglePresetReorder');
+      if (!btn) return;
+      btn.textContent = state.presetReorderMode ? '완료' : '순서 변경';
+      btn.classList.toggle('is-active', Boolean(state.presetReorderMode));
+      if ($('btnGroupPresets')) $('btnGroupPresets').style.display = state.presetReorderMode ? 'none' : 'inline-flex';
+      if ($('btnOpenNewPreset')) $('btnOpenNewPreset').style.display = state.presetReorderMode ? 'none' : 'inline-flex';
+    }
     function renderPresetsManageList() {
+      syncPresetReorderButton();
       if (!state.presets.length) {
         $('presetsManageList').innerHTML = '<div style="font-size:13px;color:var(--ink-muted);padding:12px 0;">등록된 프리셋이 없습니다.</div>';
         return;
       }
-      const total = state.presets.length;
-      $('presetsManageList').innerHTML = state.presets.map((p, idx) => `
-        <div class="manage-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div style="min-width:0;">
-              <div>
-                <span class="cat-badge">${escapeHtml(getPresetCategory(p))}</span>
-                <strong style="font-size:14px;">${escapeHtml(p.name)}</strong>
-                <span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(p.unitLabel)}</span>
+      if (!state.presetReorderMode) {
+        $('presetsManageList').innerHTML = state.presets.map((p) => `
+          <div class="manage-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="min-width:0;">
+                <div>
+                  <span class="cat-badge">${escapeHtml(getPresetCategory(p))}</span>
+                  <strong style="font-size:14px;">${escapeHtml(p.name)}</strong>
+                  <span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(p.unitLabel)}</span>
+                </div>
+                <div class="tabular" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">${Math.round(p.kcal)} kcal · 탄 ${round1(p.carbs)}g · 단 ${round1(p.protein)}g · 지 ${round1(p.fat)}g</div>
               </div>
-              <div class="tabular" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">${Math.round(p.kcal)} kcal · 탄 ${round1(p.carbs)}g · 단 ${round1(p.protein)}g · 지 ${round1(p.fat)}g</div>
+              <div class="row" style="gap:4px;flex-shrink:0;">
+                <button type="button" class="btn-outline btn-sm" data-edit-preset="${p.id}">수정</button>
+                <button type="button" class="btn-danger btn-sm" data-del-preset="${p.id}">삭제</button>
+              </div>
+            </div>
+          </div>`).join('');
+        return;
+      }
+      const cats = getPresetCategoriesInOrder();
+      $('presetsManageList').innerHTML = cats.map((cat, gIdx) => {
+        const items = state.presets.filter((p) => getPresetCategory(p) === cat);
+        const cardsHtml = items.map((p, iIdx) => `
+          <div class="manage-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="min-width:0;">
+                <div>
+                  <strong style="font-size:14px;">${escapeHtml(p.name)}</strong>
+                  <span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(p.unitLabel)}</span>
+                </div>
+                <div class="tabular" style="font-size:12px;color:var(--ink-muted);margin-top:3px;">${Math.round(p.kcal)} kcal · 탄 ${round1(p.carbs)}g · 단 ${round1(p.protein)}g · 지 ${round1(p.fat)}g</div>
+              </div>
+              <div class="row" style="gap:4px;flex-shrink:0;">
+                <button type="button" class="btn-move" data-move-up="${p.id}" ${iIdx === 0 ? 'disabled' : ''} aria-label="${escapeHtml(p.name)} 위로 이동">${SVG_UP_XS}</button>
+                <button type="button" class="btn-move" data-move-down="${p.id}" ${iIdx === items.length - 1 ? 'disabled' : ''} aria-label="${escapeHtml(p.name)} 아래로 이동">${SVG_DOWN_XS}</button>
+              </div>
+            </div>
+          </div>`).join('');
+        return `<div class="preset-reorder-group">
+          <div class="preset-reorder-header">
+            <div class="preset-reorder-title">
+              <span>${escapeHtml(cat)}</span>
+              <span class="preset-reorder-count">${items.length}개</span>
             </div>
             <div class="row" style="gap:4px;flex-shrink:0;">
-              <button type="button" class="btn-move" data-move-up="${p.id}" ${idx === 0 ? 'disabled' : ''} aria-label="위로 이동">${SVG_UP_XS}</button>
-              <button type="button" class="btn-move" data-move-down="${p.id}" ${idx === total - 1 ? 'disabled' : ''} aria-label="아래로 이동">${SVG_DOWN_XS}</button>
-              <button type="button" class="btn-outline btn-sm" data-edit-preset="${p.id}">수정</button>
-              <button type="button" class="btn-danger btn-sm" data-del-preset="${p.id}">삭제</button>
+              <button type="button" class="btn-move" data-move-group-up="${escapeHtml(cat)}" ${gIdx === 0 ? 'disabled' : ''} aria-label="${escapeHtml(cat)} 그룹 위로 이동">${SVG_UP_XS}</button>
+              <button type="button" class="btn-move" data-move-group-down="${escapeHtml(cat)}" ${gIdx === cats.length - 1 ? 'disabled' : ''} aria-label="${escapeHtml(cat)} 그룹 아래로 이동">${SVG_DOWN_XS}</button>
             </div>
           </div>
-        </div>`).join('');
+          ${cardsHtml}
+        </div>`;
+      }).join('');
     }
     function renderEditorCategorySuggestions() {
       const merged = Array.from(new Set([...getPresetCategoriesInOrder(), ...DEFAULT_CATEGORIES]));
@@ -1972,8 +2150,8 @@
     $('btnClearAllMeals').addEventListener('click', () => {
       const day = ensureDayLog(state.date);
       if (!day.items.length) return;
-      const actualCount = day.items.filter((it) => it.mealType !== 'plan').length;
-      const planCount = day.items.filter((it) => it.mealType === 'plan').length;
+      const actualCount = day.items.filter((it) => !isPlanItem(it)).length;
+      const planCount = day.items.filter((it) => isPlanItem(it)).length;
       let msg;
       if (actualCount > 0 && planCount > 0) {
         msg = `[${state.date}] 실제 섭취(${actualCount}건)와 계획(${planCount}건)을 포함해 오늘 기록 전체(${day.items.length}건)를 모두 삭제할까요?`;
@@ -2029,6 +2207,21 @@
         return;
       }
 
+      const planToggleBtn = e.target.closest('[data-toggle-plan]');
+      if (planToggleBtn) {
+        e.stopPropagation();
+        const itemId = planToggleBtn.dataset.togglePlan;
+        const day = ensureDayLog(state.date);
+        const found = day.items.find((it) => it.id === itemId);
+        if (!found) return;
+        const nextPlan = !isPlanItem(found);
+        found.isPlan = nextPlan;
+        saveJson(STORAGE_KEYS.LOGS, state.logs);
+        renderAll();
+        showToast(nextPlan ? `'${found.name}' 계획으로 전환` : `'${found.name}' 섭취로 반영됨`);
+        return;
+      }
+
       const delItemBtn = e.target.closest('[data-del-item]');
       if (delItemBtn) {
         e.stopPropagation();
@@ -2060,6 +2253,12 @@
     });
 
     $('mealTypePills').addEventListener('click', (e) => { const b = e.target.closest('[data-meal]'); if (b) { state.modalMealType = b.dataset.meal; updateMealPills(); } });
+    $('modalPlanPills').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-plan-mode]');
+      if (!b) return;
+      state.modalIsPlan = b.dataset.planMode === 'plan';
+      updateMealPills();
+    });
     $('inputMethodTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-input-tab]'); if (b) switchInputTab(b.dataset.inputTab); });
     $('textSubTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-text-sub]'); if (b) switchTextSubTab(b.dataset.textSub); });
 
@@ -2126,7 +2325,7 @@
         const mult = Math.max(0.1, Number(s.mult) || 1);
         day.items.push({
           id: `${now}_${idx}_${Math.random().toString(36).slice(2,5)}`,
-          mealType: state.modalMealType,
+          mealType: state.modalMealType, isPlan: Boolean(state.modalIsPlan),
           name: mult === 1 ? p.name : `${p.name} (${mult}x)`,
           kcal: Math.round(p.kcal * mult), carbs: round1(p.carbs * mult),
           protein: round1(p.protein * mult), fat: round1(p.fat * mult),
@@ -2303,7 +2502,7 @@
         if (!name) return;
         toAdd.push({
           id: `${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
-          mealType: state.modalMealType, name,
+          mealType: state.modalMealType, isPlan: Boolean(state.modalIsPlan), name,
           kcal: Math.max(0, Math.round(Number(card.querySelector('.lbl-kcal').value) || 0)),
           carbs: Math.max(0, round1(Number(card.querySelector('.lbl-carbs').value) || 0)),
           protein: Math.max(0, round1(Number(card.querySelector('.lbl-protein').value) || 0)),
@@ -2367,7 +2566,7 @@
       const name = $('mName').value.trim(); if (!name) return;
       const day = ensureDayLog(state.date);
       const itemData = {
-        mealType: state.modalMealType, name,
+        mealType: state.modalMealType, isPlan: Boolean(state.modalIsPlan), name,
         kcal: Math.round(Number($('mKcal').value)||0), carbs: round1(Number($('mCarbs').value)||0),
         protein: round1(Number($('mProtein').value)||0), fat: round1(Number($('mFat').value)||0)
       };
@@ -2442,12 +2641,18 @@
       }
     });
 
+    $('btnTogglePresetReorder').addEventListener('click', () => {
+      state.presetReorderMode = !state.presetReorderMode;
+      if (state.presetReorderMode) {
+        $('presetEditorBox').style.display = 'none';
+        state.presets = groupPresetsByCategory(state.presets);
+        saveJson(STORAGE_KEYS.PRESETS, state.presets);
+      }
+      renderPresetsManageList();
+    });
     $('btnGroupPresets').addEventListener('click', () => {
-      const grouped = [];
-      getPresetCategoriesInOrder().forEach((cat) => {
-        state.presets.forEach((p) => { if (getPresetCategory(p) === cat) grouped.push(p); });
-      });
-      state.presets = grouped; saveJson(STORAGE_KEYS.PRESETS, state.presets);
+      state.presets = groupPresetsByCategory(state.presets);
+      saveJson(STORAGE_KEYS.PRESETS, state.presets);
       renderPresetsManageList(); showToast('같은 종류끼리 묶어 정렬했습니다.');
     });
     $('btnOpenNewPreset').addEventListener('click', () => openPresetEditor(null));
@@ -2474,22 +2679,28 @@
       renderPresetsManageList(); showToast(`프리셋 '${name}' 저장 완료`);
     });
     $('presetsManageList').addEventListener('click', (e) => {
+      const gUpBtn = e.target.closest('[data-move-group-up]');
+      if (gUpBtn) {
+        state.presets = movePresetGroup(state.presets, gUpBtn.dataset.moveGroupUp, -1);
+        saveJson(STORAGE_KEYS.PRESETS, state.presets); renderPresetsManageList();
+        return;
+      }
+      const gDownBtn = e.target.closest('[data-move-group-down]');
+      if (gDownBtn) {
+        state.presets = movePresetGroup(state.presets, gDownBtn.dataset.moveGroupDown, 1);
+        saveJson(STORAGE_KEYS.PRESETS, state.presets); renderPresetsManageList();
+        return;
+      }
       const upBtn = e.target.closest('[data-move-up]');
       if (upBtn) {
-        const idx = state.presets.findIndex((p) => p.id === upBtn.dataset.moveUp);
-        if (idx > 0) {
-          [state.presets[idx - 1], state.presets[idx]] = [state.presets[idx], state.presets[idx - 1]];
-          saveJson(STORAGE_KEYS.PRESETS, state.presets); renderPresetsManageList();
-        }
+        state.presets = movePresetInGroup(state.presets, upBtn.dataset.moveUp, -1);
+        saveJson(STORAGE_KEYS.PRESETS, state.presets); renderPresetsManageList();
         return;
       }
       const downBtn = e.target.closest('[data-move-down]');
       if (downBtn) {
-        const idx = state.presets.findIndex((p) => p.id === downBtn.dataset.moveDown);
-        if (idx >= 0 && idx < state.presets.length - 1) {
-          [state.presets[idx], state.presets[idx + 1]] = [state.presets[idx + 1], state.presets[idx]];
-          saveJson(STORAGE_KEYS.PRESETS, state.presets); renderPresetsManageList();
-        }
+        state.presets = movePresetInGroup(state.presets, downBtn.dataset.moveDown, 1);
+        saveJson(STORAGE_KEYS.PRESETS, state.presets); renderPresetsManageList();
         return;
       }
       const editBtn = e.target.closest('[data-edit-preset]');
@@ -2543,11 +2754,11 @@
 
     $('btnCompleteDay').addEventListener('click', async () => {
       const day = ensureDayLog(state.date);
-      const actualItems = day.items.filter((it) => it.mealType !== 'plan');
-      const planCount = day.items.filter((it) => it.mealType === 'plan').length;
+      const actualItems = day.items.filter((it) => !isPlanItem(it));
+      const planCount = day.items.filter((it) => isPlanItem(it)).length;
       if (!actualItems.length) {
         if (planCount > 0) {
-          alert(`실제 섭취로 기록된 음식이 없습니다.\n\n'계획' 항목(${planCount}건)은 가상 시뮬레이션용이라 시트 업로드에서 제외됩니다.\n실제로 먹은 음식은 아침·점심·저녁·간식으로 옮기거나 새로 추가해 주세요.`);
+          alert(`실제 섭취로 기록된 음식이 없습니다.\n\n'계획' 항목(${planCount}건)은 가상 시뮬레이션용이라 시트 업로드에서 제외됩니다.\n실제로 먹은 음식은 항목의 '섭취' 버튼을 눌러 전환하거나 새로 추가해 주세요.`);
         } else {
           alert("기록된 음식이 없습니다.\n기록하지 않는 날이라면 '기록 없음' 버튼을 눌러주세요.");
         }

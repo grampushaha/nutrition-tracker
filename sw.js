@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nutrilog-v1.3.2';
+const CACHE_NAME = 'nutrilog-v1.4.0';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

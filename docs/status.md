@@ -1,8 +1,8 @@
 # Project Status & Changelog — 영양기록 (NutriLog)
 
-- **현재 버전**: 프론트엔드 `v1.3.2` / GAS 백엔드(`영양기록 API`) `v0.9.0`
-- **현재 루틴 단계**: 7단계 (`v1.3.2` 누적 아카이빙 및 트래커 갱신 완료)
-- **최종 업데이트 일자**: 2026-12-30
+- **현재 버전**: 프론트엔드 `v1.4.0` / GAS 백엔드(`영양기록 API`) `v0.9.0`
+- **현재 루틴 단계**: 5단계 (`v1.4.0` 항목별 계획 전환 및 프리셋 순서 변경 모드 구현·검증 완료, 커밋·배포 대기)
+- **최종 업데이트 일자**: 2027-01-01
 
 ---
 
@@ -10,7 +10,7 @@
 
 - **앱 배포 URL**: https://grampushaha.github.io/nutrition-tracker/
 - **GitHub 저장소**: https://github.com/grampushaha/nutrition-tracker
-- **SW 캐시 버전**: `nutrilog-v1.3.2` ([sw.js](../sw.js))
+- **SW 캐시 버전**: `nutrilog-v1.4.0` ([sw.js](../sw.js))
 - **백엔드 배포**: Google Apps Script `영양기록 API` (`v0.9.0`, `testSetupCheck()` 검증 및 수동 새 버전 배포 완료)
 - **GitHub 최신 커밋**: `36e16a5` (`main`, GitHub Pages 자동 배포 반영 완료)
 - **연동 시트**: `garmin` 스프레드시트 → `'영양'` 탭 (`H~K열` 실제 섭취, `D~G`/`L~O`/`P~R` 수식 보호, `T~AS`·`'칼로리'` 탭 읽기 전용)
@@ -56,6 +56,13 @@
 - [x] `sw.js`: `CACHE_NAME`을 `nutrilog-v1.3.2`로 상향 (`gas/Code.gs` `v0.9.0` 변경 없음)
 - [x] `v1.3.1` (`213c847`) 및 `v1.3.2` (`36e16a5`) GitHub 커밋·푸시 배포 완료
 - [x] `v1.3.2` 완료보고서(`Report_영양기록_v1.3.2.md`), 앱 사용 매뉴얼(`UserManual_영양기록_v1.3.2.md`), `PRD.md` 최신화 및 Google Drive(`VC001_nutrilog___mealtracker`)·프로젝트 트래커(`VC-001` 마스터 + `VC001_nutrilog` 이력 탭) 누적 아카이빙 완료
+
+### `v1.4.0` 항목별 계획 전환 및 프리셋 순서 변경 모드 (`2027-01-01`)
+- [x] `index.html` (`v1.4.0`): 별도 `계획` 카드 제거 및 4끼니(`아침/점심/저녁/간식`) 통합, `FoodItem.isPlan` 필드 추가 및 레거시 `mealType === 'plan'` → `{ mealType: 'snack', isPlan: true }` 자동 마이그레이션
+- [x] `index.html` (`v1.4.0`): 항목별 `계획`/`섭취` 1버튼 원탭 전환(점선 초안 스타일 + `계획` 배지, 상단 실제 대시보드·시트 업로드 제외 ↔ 즉시 반영), 끼니 헤더 `(+계획 N kcal)` 병기, `#foodModal` 4끼니 정리 및 `섭취 / 계획` 토글 추가
+- [x] `index.html` (`v1.4.0`): `[설정 > 프리셋]` `순서 변경` 모드 추가(기본 모드 `▲/▼` 숨김, `순서 변경` 시 종류별 그룹 헤더 `▲/▼` + 그룹 내 항목 `▲/▼` 이동 및 `nutri_presets_v1` 즉시 저장)
+- [x] `sw.js`: `CACHE_NAME`을 `nutrilog-v1.4.0`으로 상향 (`gas/Code.gs` `v0.9.0` 변경 없음)
+- [x] 검증 완료: `node --check`(추출 JS·`sw.js`), DOM ID 정합성(148개), 레거시 `mealType: 'plan'` 마이그레이션 및 프리셋 그룹/항목 이동 단위 테스트 통과
 
 ---
 
